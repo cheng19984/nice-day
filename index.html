@@ -6,6 +6,7 @@
   <title>好日 Nice Day</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -70,7 +71,36 @@
               <span>學費計算</span>
             </span>
           </button>
+
+          <button type="button" data-view="cloud" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+            <span class="flex items-center gap-3">
+              <i data-lucide="cloud" class="w-4 h-4"></i>
+              <span>雲端同步</span>
+            </span>
+            <span id="nav-cloud-status" class="text-[11px] px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#5A635C] border border-[#E8E1D5]">本機</span>
+          </button>
         </nav>
+      </div>
+
+      <!-- Supabase Sync Status -->
+      <div class="px-3 pb-1">
+        <div class="p-3 rounded-2xl bg-[#FAF7F2] border border-[#E8E1D5] space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[#242B26] flex items-center gap-1.5">
+              <span id="sb-status-dot" class="w-2 h-2 rounded-full bg-[#E6A15C]"></span>
+              <span>Supabase</span>
+            </span>
+            <span id="sb-status-text" class="text-[11px] text-[#5A635C]">連線中...</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="sb-sync-btn" type="button" class="flex-1 py-1.5 rounded-lg bg-white hover:bg-[#E8E1D5]/60 border border-[#D8CFC0] text-[11px] font-semibold text-[#242B26] transition-colors">
+              重新同步
+            </button>
+            <button id="sb-sql-btn" type="button" class="flex-1 py-1.5 rounded-lg bg-[#4A6B53]/10 hover:bg-[#4A6B53]/20 text-[11px] font-semibold text-[#3A5642] transition-colors">
+              建表 SQL
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Compact Rules Reminder in Sidebar Footer -->
@@ -499,6 +529,95 @@
           </div>
         </section>
 
+        <!-- VIEW 5: 雲端同步 (Supabase) -->
+        <section id="view-cloud" class="view-section hidden space-y-6">
+          <div id="cloud-status-banner" class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8E1D5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span id="cloud-status-dot" class="w-3 h-3 rounded-full bg-[#C87D55] shrink-0"></span>
+              <div>
+                <div id="cloud-status-title" class="text-sm font-bold text-[#242B26]">尚未同步至 Supabase 雲端</div>
+                <div id="cloud-status-desc" class="text-xs text-[#5A635C]">請依下方步驟複製「建表 SQL」至 Supabase SQL Editor 執行後，再點擊「重新同步」。</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button id="cloud-pull-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#FAF7F2] hover:bg-[#E8E1D5] border border-[#D8CFC0] text-xs font-semibold text-[#242B26] transition-colors">
+                從雲端讀取
+              </button>
+              <button id="cloud-sync-btn" type="button" class="px-4 py-2 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>重新同步</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <!-- Step 1: 建表 SQL -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-[#E8E1D5] space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-semibold text-[#4A6B53]">STEP 1</span>
+                  <h2 class="text-lg font-bold text-[#242B26]">建表 SQL 指令</h2>
+                </div>
+                <button id="copy-sql-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>複製建表 SQL</span>
+                </button>
+              </div>
+              <p class="text-xs text-[#5A635C]">
+                請複製下方完整指令，貼到 Supabase 左側選單 <strong>SQL Editor → + New query</strong> 並點擊右下角 <strong>Run</strong> 執行：
+              </p>
+              <pre id="setup-sql-code" class="bg-[#242B26] text-[#FAF7F2] text-xs p-4 rounded-2xl overflow-x-auto leading-relaxed select-all"><code>CREATE TABLE IF NOT EXISTS nice_day_state (
+  id TEXT PRIMARY KEY,
+  students JSONB NOT NULL DEFAULT '[]'::jsonb,
+  holidays JSONB NOT NULL DEFAULT '[]'::jsonb,
+  roll_call_records JSONB NOT NULL DEFAULT '{}'::jsonb,
+  makeup_checkins JSONB NOT NULL DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE nice_day_state ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read write" ON nice_day_state;
+CREATE POLICY "Allow public read write"
+  ON nice_day_state
+  FOR ALL
+  TO anon, authenticated
+  USING (true)
+  WITH CHECK (true);</code></pre>
+            </div>
+
+            <!-- Step 2: Supabase Connection Settings -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-[#E8E1D5] space-y-4">
+              <div>
+                <span class="text-xs font-semibold text-[#C87D55]">STEP 2</span>
+                <h2 class="text-lg font-bold text-[#242B26]">Supabase 連線設定</h2>
+                <p class="text-xs text-[#5A635C] mt-0.5">已預先填入您提供的專案 URL 與 Publishable Key，可直接儲存或修改。</p>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label for="supabase-url-input" class="block text-xs font-medium text-[#242B26] mb-1">Project URL</label>
+                  <input id="supabase-url-input" type="url" value="https://cpoogkapmzhvqxgiwyxr.supabase.co" class="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-xs text-[#242B26] focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+                </div>
+                <div>
+                  <label for="supabase-key-input" class="block text-xs font-medium text-[#242B26] mb-1">Publishable / Anon Key</label>
+                  <input id="supabase-key-input" type="text" value="sb_publishable_kAM-lZU2L41j3qw4jVugbQ_v5OHnmq1" class="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-3 py-2 text-xs text-[#242B26] focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+                </div>
+                <button id="save-supabase-cfg-btn" type="button" class="w-full py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#E8E1D5] border border-[#D8CFC0] text-xs font-semibold text-[#242B26] transition-colors">
+                  儲存連線設定
+                </button>
+              </div>
+
+              <div class="bg-[#FAF7F2] rounded-2xl p-3.5 border border-[#E8E1D5] text-xs text-[#5A635C] space-y-1">
+                <div class="font-bold text-[#242B26]">GitHub Pages 上線提醒</div>
+                <div>1. 先在 Supabase 執行建表 SQL。</div>
+                <div>2. 點擊上方「重新同步」將資料寫入雲端。</div>
+                <div>3. 將此 HTML 檔案上傳至 GitHub（改名為 <code>index.html</code>）即可在 GitHub Pages 自動讀取雲端資料。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -560,6 +679,70 @@
           確認新增學員
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- Supabase SQL Setup Modal -->
+  <div id="sb-sql-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 border border-[#E8E1D5] shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold text-[#4A6B53]">SUPABASE SETUP</span>
+          <h3 class="text-lg font-bold text-[#242B26] mt-0.5">Supabase 資料表建立 SQL</h3>
+          <p class="text-xs text-[#5A635C] mt-1">請至 Supabase 後台 SQL Editor 貼上執行一次，即可啟用雲端資料庫同步。</p>
+        </div>
+        <button id="close-sb-sql-modal" type="button" class="p-1.5 rounded-lg text-[#5A635C] hover:bg-[#FAF7F2]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <pre id="sb-sql-code" class="bg-[#242B26] text-[#FAF7F2] p-4 rounded-2xl text-xs overflow-x-auto max-h-72 leading-relaxed">CREATE TABLE IF NOT EXISTS nice_day_students (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  course_id TEXT NOT NULL,
+  term INTEGER NOT NULL DEFAULT 1,
+  completed INTEGER NOT NULL DEFAULT 0,
+  pending_makeup INTEGER NOT NULL DEFAULT 0,
+  default_slot_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  start_date TEXT NOT NULL,
+  tuition INTEGER NOT NULL DEFAULT 0,
+  paid BOOLEAN NOT NULL DEFAULT false
+);
+
+CREATE TABLE IF NOT EXISTS nice_day_holidays (
+  date TEXT PRIMARY KEY,
+  name TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS nice_day_attendance (
+  record_key TEXT PRIMARY KEY,
+  slot_id TEXT NOT NULL,
+  student_id TEXT NOT NULL,
+  action TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS nice_day_makeups (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  slot_id TEXT NOT NULL,
+  student_id TEXT NOT NULL,
+  diff INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE nice_day_students ENABLE ROW LEVEL SECURITY;
+ALTER TABLE nice_day_holidays ENABLE ROW LEVEL SECURITY;
+ALTER TABLE nice_day_attendance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE nice_day_makeups ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public access students" ON nice_day_students FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public access holidays" ON nice_day_holidays FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public access attendance" ON nice_day_attendance FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (true) WITH CHECK (true);</pre>
+      <div class="flex justify-end gap-2">
+        <button id="copy-sb-sql-btn" type="button" class="px-4 py-2 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-xs font-semibold transition-colors">
+          複製 SQL 指令
+        </button>
+      </div>
     </div>
   </div>
 
@@ -660,11 +843,163 @@
       makeupCheckins: []
     };
 
+    const SUPABASE_URL = 'https://cpoogkapmzhvqxgiwyxr.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_kAM-lZU2L41j3qw4jVugbQ_v5OHnmq1';
+    let sbClient = null;
+    let sbReady = false;
+
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (err) {
+      console.warn('Supabase client init error:', err);
+    }
+
+    function setSbStatus(ready, text) {
+      sbReady = ready;
+      const dot = document.getElementById('sb-status-dot');
+      const label = document.getElementById('sb-status-text');
+      if (dot) {
+        dot.className = ready
+          ? 'w-2 h-2 rounded-full bg-[#4A6B53]'
+          : 'w-2 h-2 rounded-full bg-[#C87D55]';
+      }
+      if (label) label.textContent = text;
+    }
+
+    function studentToRow(st) {
+      return {
+        id: st.id,
+        name: st.name,
+        course_id: st.courseId,
+        term: st.term,
+        completed: st.completed,
+        pending_makeup: st.pendingMakeup,
+        default_slot_id: st.defaultSlotId,
+        status: st.status,
+        start_date: st.startDate,
+        tuition: st.tuition,
+        paid: st.paid
+      };
+    }
+
+    function rowToStudent(r) {
+      return {
+        id: r.id,
+        name: r.name,
+        courseId: r.course_id,
+        term: r.term,
+        completed: r.completed,
+        pendingMakeup: r.pending_makeup,
+        defaultSlotId: r.default_slot_id,
+        status: r.status,
+        startDate: r.start_date,
+        tuition: r.tuition,
+        paid: r.paid
+      };
+    }
+
+    async function syncUpsertStudent(st) {
+      if (!sbClient || !sbReady) return;
+      try {
+        await sbClient.from('nice_day_students').upsert(studentToRow(st), { onConflict: 'id' });
+      } catch (e) { console.warn('syncUpsertStudent:', e); }
+    }
+
+    async function syncUpsertHoliday(h) {
+      if (!sbClient || !sbReady) return;
+      try {
+        await sbClient.from('nice_day_holidays').upsert({ date: h.date, name: h.name }, { onConflict: 'date' });
+      } catch (e) { console.warn('syncUpsertHoliday:', e); }
+    }
+
+    async function syncDeleteHoliday(dateStr) {
+      if (!sbClient || !sbReady) return;
+      try {
+        await sbClient.from('nice_day_holidays').delete().eq('date', dateStr);
+      } catch (e) { console.warn('syncDeleteHoliday:', e); }
+    }
+
+    async function syncUpsertAttendance(recordKey, slotId, studentId, action) {
+      if (!sbClient || !sbReady) return;
+      try {
+        await sbClient.from('nice_day_attendance').upsert(
+          { record_key: recordKey, slot_id: slotId, student_id: studentId, action },
+          { onConflict: 'record_key' }
+        );
+      } catch (e) { console.warn('syncUpsertAttendance:', e); }
+    }
+
+    async function syncInsertMakeup(slotId, studentId, diff) {
+      if (!sbClient || !sbReady) return;
+      try {
+        await sbClient.from('nice_day_makeups').insert({ slot_id: slotId, student_id: studentId, diff });
+      } catch (e) { console.warn('syncInsertMakeup:', e); }
+    }
+
+    async function initSupabaseSync(manual = false) {
+      if (!sbClient) {
+        setSbStatus(false, 'SDK 未載入');
+        return;
+      }
+      try {
+        const [stRes, holRes, attRes, mkRes] = await Promise.all([
+          sbClient.from('nice_day_students').select('*'),
+          sbClient.from('nice_day_holidays').select('*'),
+          sbClient.from('nice_day_attendance').select('*'),
+          sbClient.from('nice_day_makeups').select('*')
+        ]);
+
+        if (stRes.error || holRes.error || attRes.error || mkRes.error) {
+          setSbStatus(false, '尚未建表（示範模式）');
+          if (manual) showToast('Supabase 尚未建立資料表，請點擊「建表 SQL」執行建表', 'warn');
+          return;
+        }
+
+        setSbStatus(true, '已連線同步');
+
+        // Seed initial data if empty
+        if (stRes.data.length === 0) {
+          await sbClient.from('nice_day_students').upsert(state.students.map(studentToRow), { onConflict: 'id' });
+        } else {
+          state.students = stRes.data.map(rowToStudent);
+        }
+
+        if (holRes.data.length === 0 && state.holidays.length > 0) {
+          await sbClient.from('nice_day_holidays').upsert(state.holidays, { onConflict: 'date' });
+        } else if (holRes.data.length > 0) {
+          state.holidays = holRes.data.map(h => ({ date: h.date, name: h.name }));
+        }
+
+        if (attRes.data.length > 0) {
+          state.rollCallRecords = {};
+          attRes.data.forEach(r => { state.rollCallRecords[r.record_key] = r.action; });
+        }
+
+        if (mkRes.data.length > 0) {
+          state.makeupCheckins = mkRes.data.map(m => ({ slotId: m.slot_id, studentId: m.student_id, diff: m.diff }));
+        }
+
+        renderStudents();
+        renderHolidaySection();
+        renderSchedule();
+        renderAttendance();
+        renderCalcStudentList();
+        if (manual) showToast('已從 Supabase 同步最新資料');
+      } catch (err) {
+        console.warn('initSupabaseSync error:', err);
+        setSbStatus(false, '離線示範模式');
+        if (manual) showToast('Supabase 連線失敗，目前使用本機示範模式', 'warn');
+      }
+    }
+
     const VIEW_TITLES = {
       students: '學員管理',
       courses: '課程與課表',
       attendance: '點名系統',
-      calculator: '學費計算'
+      calculator: '學費計算',
+      cloud: '雲端同步 (Supabase)'
     };
 
     function formatDateStr(dateObj) {
@@ -897,6 +1232,7 @@
           const st = state.students.find(s => s.id === btn.getAttribute('data-toggle-paid'));
           if (!st) return;
           st.paid = !st.paid;
+          syncUpsertStudent(st);
           renderStudents();
           renderCalcStudentList();
           showToast(`${st.name} 已更新為「${st.paid ? '已繳費' : '未繳費'}」`);
@@ -942,6 +1278,7 @@
           const st = state.students.find(s => s.id === btn.getAttribute('data-toggle-status'));
           if (!st) return;
           st.status = st.status === 'active' ? 'inactive' : 'active';
+          syncUpsertStudent(st);
           renderStudents();
           renderSchedule();
           renderAttendance();
@@ -1021,6 +1358,7 @@
         btn.addEventListener('click', () => {
           const d = btn.getAttribute('data-del-holiday');
           state.holidays = state.holidays.filter(h => h.date !== d);
+          syncDeleteHoliday(d);
           renderHolidaySection();
           renderSchedule();
           renderStudents();
@@ -1284,6 +1622,7 @@
             if (prev === 'leave') st.pendingMakeup = Math.max(0, st.pendingMakeup - 1);
 
             state.rollCallRecords[key] = action;
+            syncUpsertAttendance(key, slot.id, sid, action);
             if (action === 'present') {
               st.completed = Math.min(8, st.completed + 1);
               showToast(`${st.name} 已登記出席，本期進度 ${st.completed}/8 堂`);
@@ -1292,6 +1631,7 @@
               showToast(`${st.name} 已登記請假，新增 1 堂待補課（須於當期內補完）`, 'warn');
             }
 
+            syncUpsertStudent(st);
             renderStudents();
             renderAttendance();
           });
@@ -1338,6 +1678,8 @@
             st.pendingMakeup -= 1;
             st.completed = Math.min(8, st.completed + 1);
             state.makeupCheckins.push({ slotId: slot.id, studentId: sid, diff });
+            syncInsertMakeup(slot.id, sid, diff);
+            syncUpsertStudent(st);
 
             const diffMsg = diff > 0 ? `（應補差額 NT$ ${diff}）` : '（免補差額）';
             showToast(`${st.name} 補課報到完成${diffMsg}，本期進度 ${st.completed}/8 堂`);
@@ -1465,6 +1807,122 @@
       }
     }
 
+    const DEFAULT_SUPABASE_URL = 'https://cpoogkapmzhvqxgiwyxr.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_kAM-lZU2L41j3qw4jVugbQ_v5OHnmq1';
+
+    function getSupabaseConfig() {
+      let url = DEFAULT_SUPABASE_URL;
+      let key = DEFAULT_SUPABASE_KEY;
+      try {
+        url = localStorage.getItem('niceday_sb_url') || DEFAULT_SUPABASE_URL;
+        key = localStorage.getItem('niceday_sb_key') || DEFAULT_SUPABASE_KEY;
+      } catch (e) {}
+      return { url: url.replace(/\/+$/, ''), key };
+    }
+
+    function setCloudStatus(mode, title, desc) {
+      const dot = document.getElementById('cloud-status-dot');
+      const titleEl = document.getElementById('cloud-status-title');
+      const descEl = document.getElementById('cloud-status-desc');
+      const navBadge = document.getElementById('nav-cloud-status');
+      if (!dot || !titleEl || !descEl || !navBadge) return;
+
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+      if (mode === 'synced') {
+        dot.className = 'w-3 h-3 rounded-full bg-[#4A6B53] shrink-0';
+        navBadge.textContent = '已同步';
+        navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#4A6B53]/15 text-[#3A5642] font-semibold';
+      } else if (mode === 'error') {
+        dot.className = 'w-3 h-3 rounded-full bg-[#C87D55] shrink-0';
+        navBadge.textContent = '待建表';
+        navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#C87D55]/15 text-[#C87D55] font-semibold';
+      } else {
+        dot.className = 'w-3 h-3 rounded-full bg-[#C87D55] shrink-0';
+        navBadge.textContent = '本機';
+        navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#5A635C] border border-[#E8E1D5]';
+      }
+    }
+
+    async function syncToSupabase(silent = false) {
+      const { url, key } = getSupabaseConfig();
+      try {
+        const res = await fetch(`${url}/rest/v1/nice_day_state`, {
+          method: 'POST',
+          headers: {
+            'apikey': key,
+            'Authorization': `Bearer ${key}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify({
+            id: 'main',
+            students: state.students,
+            holidays: state.holidays,
+            roll_call_records: state.rollCallRecords,
+            makeup_checkins: state.makeupCheckins,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          if (res.status === 404 || errText.includes('PGRST205') || errText.includes('nice_day_state')) {
+            setCloudStatus('error', '尚未偵測到雲端資料表 (nice_day_state)', '請先複製「建表 SQL」到 Supabase SQL Editor 貼上執行 Run，再按一次「重新同步」。');
+            if (!silent) showToast('尚未建表，請先在 Supabase 執行「建表 SQL」', 'warn');
+            return;
+          }
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+        const nowStr = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
+        setCloudStatus('synced', `已同步至 Supabase 雲端（${nowStr}）`, `資料已安全寫入 ${url}，可直接在 GitHub Pages 讀取。`);
+        if (!silent) showToast('已成功將資料同步至 Supabase 雲端！');
+      } catch (err) {
+        setCloudStatus('error', '連線或同步失敗', String(err.message || err));
+        if (!silent) showToast('同步失敗，請檢查 Supabase URL / Key 或是否已執行建表 SQL', 'warn');
+      }
+    }
+
+    async function pullFromSupabase(silent = false) {
+      const { url, key } = getSupabaseConfig();
+      try {
+        const res = await fetch(`${url}/rest/v1/nice_day_state?id=eq.main&select=*`, {
+          headers: {
+            'apikey': key,
+            'Authorization': `Bearer ${key}`
+          }
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          if (res.status === 404 || errText.includes('PGRST205') || errText.includes('nice_day_state')) {
+            setCloudStatus('error', '尚未偵測到雲端資料表 (nice_day_state)', '請先複製「建表 SQL」到 Supabase SQL Editor 執行 Run，再按「重新同步」。');
+            if (!silent) showToast('雲端尚未建表，請先執行建表 SQL', 'warn');
+            return;
+          }
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          const row = rows[0];
+          if (Array.isArray(row.students)) state.students = row.students;
+          if (Array.isArray(row.holidays)) state.holidays = row.holidays;
+          if (row.roll_call_records && typeof row.roll_call_records === 'object') state.rollCallRecords = row.roll_call_records;
+          if (Array.isArray(row.makeup_checkins)) state.makeupCheckins = row.makeup_checkins;
+          populateStudentPresetSelect();
+          renderHolidays();
+          renderStudents();
+          renderSchedule();
+          renderAttendance();
+          setCloudStatus('synced', '已從 Supabase 載入雲端資料', `連線專案：${url}`);
+          if (!silent) showToast('已從 Supabase 雲端載入最新資料！');
+        } else {
+          setCloudStatus('local', '雲端資料表已就緒（尚無資料）', '請點擊「重新同步」將目前本機學員與課表寫入雲端。');
+          if (!silent) showToast('雲端尚無資料，可點擊「重新同步」上傳目前資料');
+        }
+      } catch (err) {
+        if (!silent) showToast('讀取雲端失敗，目前以本機資料顯示', 'warn');
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       populateRollCallSelect();
       renderHolidaySection();
@@ -1550,7 +2008,9 @@
           showToast(`${dateVal} 已在放假日清單中`, 'warn');
           return;
         }
-        state.holidays.push({ date: dateVal, name: nameVal });
+        const newHol = { date: dateVal, name: nameVal };
+        state.holidays.push(newHol);
+        syncUpsertHoliday(newHol);
         e.target.reset();
         renderHolidaySection();
         renderSchedule();
@@ -1604,6 +2064,7 @@
         st.term = state.selectedTerm;
         st.tuition = finalTotal;
         st.paid = paid;
+        syncUpsertStudent(st);
 
         renderCalcStudentList();
         renderStudents();
@@ -1621,6 +2082,29 @@
         }
         renderAttendance();
         switchView('attendance');
+      });
+
+      // Supabase sync & SQL modal
+      initSupabaseSync(false);
+      document.getElementById('sb-sync-btn').addEventListener('click', () => initSupabaseSync(true));
+      const sbSqlModal = document.getElementById('sb-sql-modal');
+      document.getElementById('sb-sql-btn').addEventListener('click', () => sbSqlModal.classList.remove('hidden'));
+      document.getElementById('close-sb-sql-modal').addEventListener('click', () => sbSqlModal.classList.add('hidden'));
+      document.getElementById('copy-sb-sql-btn').addEventListener('click', () => {
+        const sqlText = document.getElementById('sb-sql-code').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sqlText).then(() => showToast('已複製建表 SQL 指令')).catch(() => {
+            showToast('請手動選取複製 SQL 指令', 'warn');
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = sqlText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('已複製建表 SQL 指令');
+        }
       });
 
       // Add student modal
@@ -1641,7 +2125,7 @@
         const matchingSlot = SCHEDULE_SLOTS.find(s => s.courseId === courseId) || SCHEDULE_SLOTS[0];
         const tuition = calcStandardTuition(courseId, term);
 
-        state.students.unshift({
+        const newStudentObj = {
           id: 'st_' + Date.now(),
           name,
           courseId,
@@ -1653,7 +2137,9 @@
           startDate,
           tuition,
           paid
-        });
+        };
+        state.students.unshift(newStudentObj);
+        syncUpsertStudent(newStudentObj);
         addModal.classList.add('hidden');
         e.target.reset();
         renderStudents();
@@ -1663,6 +2149,52 @@
         switchView('students');
         showToast(`已新增在籍學員「${name}」（${COURSES[courseId].name}・學費 NT$ ${tuition.toLocaleString()}）`);
       });
+
+      // Cloud Sync (Supabase) bindings
+      const cfg = getSupabaseConfig();
+      document.getElementById('supabase-url-input').value = cfg.url;
+      document.getElementById('supabase-key-input').value = cfg.key;
+
+      document.getElementById('save-supabase-cfg-btn').addEventListener('click', () => {
+        const u = document.getElementById('supabase-url-input').value.trim();
+        const k = document.getElementById('supabase-key-input').value.trim();
+        try {
+          localStorage.setItem('niceday_sb_url', u);
+          localStorage.setItem('niceday_sb_key', k);
+        } catch (e) {}
+        showToast('已儲存 Supabase 連線設定');
+      });
+
+      document.getElementById('copy-sql-btn').addEventListener('click', () => {
+        const sqlText = document.getElementById('setup-sql-code').innerText;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sqlText).then(() => {
+            showToast('已複製建表 SQL！請到 Supabase SQL Editor 貼上執行 Run');
+          }).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = sqlText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('已複製建表 SQL！請到 Supabase SQL Editor 貼上執行 Run');
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = sqlText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('已複製建表 SQL！請到 Supabase SQL Editor 貼上執行 Run');
+        }
+      });
+
+      document.getElementById('cloud-sync-btn').addEventListener('click', () => syncToSupabase(false));
+      document.getElementById('cloud-pull-btn').addEventListener('click', () => pullFromSupabase(false));
+
+      // Attempt initial silent pull from Supabase
+      pullFromSupabase(true);
     });
   </script>
 </body>
