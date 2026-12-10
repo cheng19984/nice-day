@@ -23,6 +23,70 @@
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- Login Gate Overlay -->
+  <div id="login-overlay" class="fixed inset-0 z-[60] bg-[#FAF7F2] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 border border-[#E8E1D5] shadow-xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-[#4A6B53] text-white flex items-center justify-center mx-auto shadow-sm">
+          <i data-lucide="sun" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-[#242B26]">好日 Nice Day</h2>
+        <p class="text-xs text-[#5A635C]">請輸入管理員帳號與密碼以進入系統</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-sm font-medium text-[#242B26] mb-1">帳號</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="請輸入帳號" class="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-sm font-medium text-[#242B26] mb-1">密碼</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF7F2] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+        </div>
+        <div id="login-error" class="hidden text-xs font-medium text-[#C87D55] bg-[#C87D55]/10 px-3 py-2 rounded-xl border border-[#C87D55]/30">
+          帳號或密碼錯誤，請重新確認。
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-sm font-semibold transition-colors shadow-sm">
+          登入系統
+        </button>
+      </form>
+
+      <div class="text-center text-xs text-[#5A635C] bg-[#FAF7F2] rounded-xl p-3 border border-[#E8E1D5]">
+        預設帳號：<span class="font-semibold text-[#242B26]">niceday</span>　密碼：<span class="font-semibold text-[#242B26]">niceday2026</span>
+        <div class="mt-0.5 text-[11px]">登入後可於左側選單底部隨時修改帳密</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Credentials Modal -->
+  <div id="auth-settings-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-[#E8E1D5] shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold text-[#4A6B53]">SECURITY</span>
+          <h3 class="text-xl font-bold text-[#242B26] mt-0.5">修改登入帳號與密碼</h3>
+        </div>
+        <button id="close-auth-settings-modal" type="button" class="p-1.5 rounded-lg text-[#5A635C] hover:bg-[#FAF7F2]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="auth-settings-form" class="space-y-3.5">
+        <div>
+          <label for="auth-new-user" class="block text-sm font-medium text-[#242B26] mb-1">新帳號</label>
+          <input id="auth-new-user" type="text" required class="w-full rounded-xl border border-[#D8CFC0] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+        </div>
+        <div>
+          <label for="auth-new-pass" class="block text-sm font-medium text-[#242B26] mb-1">新密碼</label>
+          <input id="auth-new-pass" type="password" required minlength="4" placeholder="至少 4 碼" class="w-full rounded-xl border border-[#D8CFC0] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-sm font-semibold transition-colors">
+          儲存新帳密
+        </button>
+      </form>
+    </div>
+  </div>
+
+
   <!-- Mobile Overlay -->
   <div id="sidebar-overlay" class="hidden fixed inset-0 z-30 bg-black/40 md:hidden"></div>
 
@@ -113,6 +177,14 @@
         <div>• 第 4 期起學費享 9 折</div>
         <div>• 遇假日自動順延計算 8 堂</div>
         <div>• 跨課補課依原價補差額</div>
+        <div class="pt-2 mt-2 border-t border-[#E8E1D5] flex items-center gap-2">
+          <button id="open-auth-settings-btn" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-white hover:bg-[#E8E1D5]/50 border border-[#D8CFC0] text-[11px] font-semibold text-[#242B26] transition-colors">
+            修改帳密
+          </button>
+          <button id="logout-btn" type="button" class="py-1.5 px-2.5 rounded-lg bg-white hover:bg-[#C87D55]/15 border border-[#D8CFC0] text-[11px] font-semibold text-[#C87D55] transition-colors">
+            登出
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -636,9 +708,15 @@ CREATE POLICY "Allow public read write"
       </div>
 
       <form id="add-student-form" class="space-y-3.5">
-        <div>
-          <label for="new-student-name" class="block text-sm font-medium text-[#242B26] mb-1">學員姓名</label>
-          <input id="new-student-name" type="text" required placeholder="例如：陳語柔" class="w-full rounded-xl border border-[#D8CFC0] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="new-student-name" class="block text-sm font-medium text-[#242B26] mb-1">學員姓名</label>
+            <input id="new-student-name" type="text" required placeholder="例如：陳語柔" class="w-full rounded-xl border border-[#D8CFC0] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+          </div>
+          <div>
+            <label for="new-student-phone" class="block text-sm font-medium text-[#242B26] mb-1">聯絡手機</label>
+            <input id="new-student-phone" type="tel" placeholder="0912-345-678" class="w-full rounded-xl border border-[#D8CFC0] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -678,6 +756,47 @@ CREATE POLICY "Allow public read write"
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-sm font-semibold transition-colors">
           確認新增學員
         </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Edit Student Modal (姓名 / 手機 / 起始時間) -->
+  <div id="edit-student-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-[#E8E1D5] shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold text-[#4A6B53]">EDIT STUDENT</span>
+          <h3 class="text-xl font-bold text-[#242B26] mt-0.5">編輯學員基本資料</h3>
+        </div>
+        <button id="close-edit-student-modal" type="button" class="p-1.5 rounded-lg text-[#5A635C] hover:bg-[#FAF7F2]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="edit-student-form" class="space-y-3.5">
+        <input id="edit-student-id" type="hidden" />
+        <div>
+          <label for="edit-student-name" class="block text-sm font-medium text-[#242B26] mb-1">學員姓名</label>
+          <input id="edit-student-name" type="text" required class="w-full rounded-xl border border-[#D8CFC0] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+        </div>
+        <div>
+          <label for="edit-student-phone" class="block text-sm font-medium text-[#242B26] mb-1">聯絡手機</label>
+          <input id="edit-student-phone" type="tel" placeholder="0912-345-678" class="w-full rounded-xl border border-[#D8CFC0] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+        </div>
+        <div>
+          <label for="edit-student-start" class="block text-sm font-medium text-[#242B26] mb-1">課程起始日</label>
+          <input id="edit-student-start" type="date" required class="w-full rounded-xl border border-[#D8CFC0] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4A6B53]" />
+        </div>
+        <p class="text-xs text-[#5A635C]">完成課堂數請透過「點名」更新，本期學費請透過「學費」計算更新。</p>
+        <div class="flex gap-2.5 pt-1">
+          <button id="cancel-edit-student-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-[#D8CFC0] text-sm font-medium text-[#242B26] hover:bg-[#FAF7F2]">
+            取消
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-sm font-semibold transition-colors">
+            儲存修改
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -832,12 +951,12 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
         { date: '2027-05-01', name: '勞動節' }
       ],
       students: [
-        { id: 'st1', name: '林小美', courseId: 'mat_yoga', term: 1, completed: 4, pendingMakeup: 1, defaultSlotId: 's1', status: 'active', startDate: '2026-11-16', tuition: 3600, paid: true },
-        { id: 'st2', name: '張家豪', courseId: 'trx', term: 4, completed: 6, pendingMakeup: 0, defaultSlotId: 's2', status: 'active', startDate: '2026-11-03', tuition: 4320, paid: true },
-        { id: 'st3', name: '陳怡君', courseId: 'aerial_yoga', term: 5, completed: 5, pendingMakeup: 0, defaultSlotId: 's5', status: 'active', startDate: '2026-11-11', tuition: 4680, paid: true },
-        { id: 'st4', name: '王思涵', courseId: 'kpop', term: 2, completed: 3, pendingMakeup: 1, defaultSlotId: 's3', status: 'active', startDate: '2026-11-24', tuition: 4400, paid: false },
-        { id: 'st5', name: '李佩珊', courseId: 'mat_yoga', term: 3, completed: 7, pendingMakeup: 0, defaultSlotId: 's4', status: 'active', startDate: '2026-10-21', tuition: 3600, paid: true },
-        { id: 'st6', name: '吳宇軒', courseId: 'trx', term: 1, completed: 2, pendingMakeup: 0, defaultSlotId: 's8', status: 'inactive', startDate: '2026-10-03', tuition: 4800, paid: true }
+        { id: 'st1', name: '林小美', courseId: 'mat_yoga', term: 1, completed: 4, pendingMakeup: 1, defaultSlotId: 's1', status: 'active', startDate: '2026-11-16', phone: '0912-345-678', tuition: 3600, paid: true },
+        { id: 'st2', name: '張家豪', courseId: 'trx', term: 4, completed: 6, pendingMakeup: 0, defaultSlotId: 's2', status: 'active', startDate: '2026-11-03', phone: '0922-818-102', tuition: 4320, paid: true },
+        { id: 'st3', name: '陳怡君', courseId: 'aerial_yoga', term: 5, completed: 5, pendingMakeup: 0, defaultSlotId: 's5', status: 'active', startDate: '2026-11-11', phone: '0933-520-889', tuition: 4680, paid: true },
+        { id: 'st4', name: '王思涵', courseId: 'kpop', term: 2, completed: 3, pendingMakeup: 1, defaultSlotId: 's3', status: 'active', startDate: '2026-11-24', phone: '0955-112-304', tuition: 4400, paid: false },
+        { id: 'st5', name: '李佩珊', courseId: 'mat_yoga', term: 3, completed: 7, pendingMakeup: 0, defaultSlotId: 's4', status: 'active', startDate: '2026-10-21', phone: '0968-774-901', tuition: 3600, paid: true },
+        { id: 'st6', name: '吳宇軒', courseId: 'trx', term: 1, completed: 2, pendingMakeup: 0, defaultSlotId: 's8', status: 'inactive', startDate: '2026-10-03', phone: '0988-203-415', tuition: 4800, paid: true }
       ],
       rollCallRecords: {},
       makeupCheckins: []
@@ -879,6 +998,7 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
         default_slot_id: st.defaultSlotId,
         status: st.status,
         start_date: st.startDate,
+        phone: st.phone || '',
         tuition: st.tuition,
         paid: st.paid
       };
@@ -895,6 +1015,7 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
         defaultSlotId: r.default_slot_id,
         status: r.status,
         startDate: r.start_date,
+        phone: r.phone || '',
         tuition: r.tuition,
         paid: r.paid
       };
@@ -903,7 +1024,12 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
     async function syncUpsertStudent(st) {
       if (!sbClient || !sbReady) return;
       try {
-        await sbClient.from('nice_day_students').upsert(studentToRow(st), { onConflict: 'id' });
+        const row = studentToRow(st);
+        const { error } = await sbClient.from('nice_day_students').upsert(row, { onConflict: 'id' });
+        if (error && String(error.message || '').includes('phone')) {
+          delete row.phone;
+          await sbClient.from('nice_day_students').upsert(row, { onConflict: 'id' });
+        }
       } catch (e) { console.warn('syncUpsertStudent:', e); }
     }
 
@@ -951,9 +1077,11 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
           sbClient.from('nice_day_makeups').select('*')
         ]);
 
-        if (stRes.error || holRes.error || attRes.error || mkRes.error) {
-          setSbStatus(false, '尚未建表（示範模式）');
-          if (manual) showToast('Supabase 尚未建立資料表，請點擊「建表 SQL」執行建表', 'warn');
+        const firstErr = stRes.error || holRes.error || attRes.error || mkRes.error;
+        if (firstErr) {
+          const msg = firstErr.message || firstErr.code || '連線權限或資料表錯誤';
+          setSbStatus(false, `同步失敗：${msg.slice(0, 28)}`);
+          if (manual) showToast(`Supabase 錯誤：${msg}`, 'warn');
           return;
         }
 
@@ -1166,8 +1294,9 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
         const { endDate, skipped } = calculateEndDate(st.startDate);
 
         return `
-          <div class="bg-white rounded-2xl p-4 sm:px-5 sm:py-4 border border-[#E8E1D5] flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${!isActive ? 'opacity-75' : ''}">
-            <div class="lg:w-44 shrink-0 space-y-1">
+          <div class="bg-white rounded-2xl p-4 sm:px-5 sm:py-4 border border-[#E8E1D5] flex flex-col gap-3.5 ${!isActive ? 'opacity-75' : ''}">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="lg:w-48 shrink-0 space-y-1">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-base text-[#242B26] whitespace-nowrap">${st.name}</span>
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${statusBadgeCls}">
@@ -1176,6 +1305,9 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
               </div>
               <div class="text-xs text-[#5A635C]">
                 ${course.name} ・ 第 ${st.term} 期${isLoyal ? ' (9折)' : ''}
+              </div>
+              <div class="text-[11px] text-[#5A635C]">
+                手機：${st.phone || '未填寫'}
               </div>
             </div>
 
@@ -1209,19 +1341,28 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-[#E8E1D5]">
-              <button type="button" data-rollcall-student="${st.id}" class="goto-rollcall-btn px-3 py-1.5 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-xs font-semibold whitespace-nowrap transition-colors">
-                點名
-              </button>
-              <button type="button" data-calc-student="${st.id}" class="goto-calc-btn px-3 py-1.5 rounded-xl bg-[#4A6B53]/10 hover:bg-[#4A6B53]/20 text-[#3A5642] text-xs font-semibold whitespace-nowrap transition-colors">
-                學費
-              </button>
-              <button type="button" data-pause-student="${st.id}" class="pause-status-btn ml-auto px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-colors ${isPaused ? 'border-[#4A6B53]/40 text-[#4A6B53] hover:bg-[#4A6B53]/10' : 'border-[#E6A15C]/60 text-[#9C5C1C] hover:bg-[#E6A15C]/15'}">
-                ${isPaused ? '恢復在籍' : '暫停'}
-              </button>
-              <button type="button" data-toggle-status="${st.id}" class="toggle-status-btn px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-colors ${isActive || isPaused ? 'border-[#D8CFC0] text-[#5A635C] hover:bg-[#C87D55]/10 hover:text-[#C87D55] hover:border-[#C87D55]/40' : 'border-[#4A6B53]/40 text-[#4A6B53] hover:bg-[#4A6B53]/10'}">
-                ${isActive || isPaused ? '轉離籍' : '恢復在籍'}
-              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E8E1D5]/80">
+              <div class="flex items-center gap-2">
+                <button type="button" data-rollcall-student="${st.id}" class="goto-rollcall-btn px-3.5 py-1.5 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-xs font-semibold whitespace-nowrap transition-colors">
+                  點名
+                </button>
+                <button type="button" data-calc-student="${st.id}" class="goto-calc-btn px-3.5 py-1.5 rounded-xl bg-[#4A6B53]/10 hover:bg-[#4A6B53]/20 text-[#3A5642] text-xs font-semibold whitespace-nowrap transition-colors">
+                  學費
+                </button>
+                <button type="button" data-edit-student="${st.id}" class="edit-student-btn px-3.5 py-1.5 rounded-xl bg-[#FAF7F2] hover:bg-[#E8E1D5] border border-[#D8CFC0] text-[#242B26] text-xs font-semibold whitespace-nowrap transition-colors">
+                  編輯
+                </button>
+              </div>
+              <div class="flex items-center gap-2 ml-auto">
+                <button type="button" data-pause-student="${st.id}" class="pause-status-btn px-3.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-colors ${isPaused ? 'border-[#4A6B53]/40 text-[#4A6B53] hover:bg-[#4A6B53]/10' : 'border-[#E6A15C]/60 text-[#9C5C1C] hover:bg-[#E6A15C]/15'}">
+                  ${isPaused ? '恢復在籍' : '暫停'}
+                </button>
+                <button type="button" data-toggle-status="${st.id}" class="toggle-status-btn px-3.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-colors ${isActive || isPaused ? 'border-[#D8CFC0] text-[#5A635C] hover:bg-[#C87D55]/10 hover:text-[#C87D55] hover:border-[#C87D55]/40' : 'border-[#4A6B53]/40 text-[#4A6B53] hover:bg-[#4A6B53]/10'}">
+                  ${isActive || isPaused ? '轉離籍' : '恢復在籍'}
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -1255,6 +1396,18 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
         btn.addEventListener('click', () => {
           selectStudentForCalc(btn.getAttribute('data-calc-student'));
           switchView('calculator');
+        });
+      });
+
+      list.querySelectorAll('.edit-student-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(x => x.id === btn.getAttribute('data-edit-student'));
+          if (!st) return;
+          document.getElementById('edit-student-id').value = st.id;
+          document.getElementById('edit-student-name').value = st.name;
+          document.getElementById('edit-student-phone').value = st.phone || '';
+          document.getElementById('edit-student-start').value = st.startDate || '';
+          document.getElementById('edit-student-modal').classList.remove('hidden');
         });
       });
 
@@ -1354,6 +1507,93 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
       }).join('');
 
       lucide.createIcons();
+
+      // Login Gate & Credentials Management
+      function getCredentials() {
+        try {
+          const saved = localStorage.getItem('niceday_credentials');
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return { user: 'niceday', pass: 'niceday2026' };
+      }
+
+      const loginOverlay = document.getElementById('login-overlay');
+      const loginError = document.getElementById('login-error');
+      let isLoggedIn = false;
+      try {
+        isLoggedIn = sessionStorage.getItem('niceday_auth') === '1';
+      } catch (e) {}
+      if (isLoggedIn) {
+        loginOverlay.classList.add('hidden');
+      }
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = document.getElementById('login-username').value.trim();
+        const p = document.getElementById('login-password').value;
+        const creds = getCredentials();
+        if (u === creds.user && p === creds.pass) {
+          try { sessionStorage.setItem('niceday_auth', '1'); } catch (err) {}
+          loginError.classList.add('hidden');
+          loginOverlay.classList.add('hidden');
+          e.target.reset();
+          showToast(`歡迎回來，${u}！`);
+        } else {
+          loginError.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        try { sessionStorage.removeItem('niceday_auth'); } catch (err) {}
+        loginOverlay.classList.remove('hidden');
+        showToast('已登出系統');
+      });
+
+      const authModal = document.getElementById('auth-settings-modal');
+      document.getElementById('open-auth-settings-btn').addEventListener('click', () => {
+        const creds = getCredentials();
+        document.getElementById('auth-new-user').value = creds.user;
+        document.getElementById('auth-new-pass').value = '';
+        authModal.classList.remove('hidden');
+      });
+      document.getElementById('close-auth-settings-modal').addEventListener('click', () => {
+        authModal.classList.add('hidden');
+      });
+      document.getElementById('auth-settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newUser = document.getElementById('auth-new-user').value.trim();
+        const newPass = document.getElementById('auth-new-pass').value;
+        if (!newUser || newPass.length < 4) return;
+        try {
+          localStorage.setItem('niceday_credentials', JSON.stringify({ user: newUser, pass: newPass }));
+        } catch (err) {}
+        authModal.classList.add('hidden');
+        showToast(`已更新登入帳號為「${newUser}」`);
+      });
+
+      // Edit Student Modal (姓名 / 手機 / 起始日)
+      const editModal = document.getElementById('edit-student-modal');
+      const closeEditModal = () => editModal.classList.add('hidden');
+      document.getElementById('close-edit-student-modal').addEventListener('click', closeEditModal);
+      document.getElementById('cancel-edit-student-btn').addEventListener('click', closeEditModal);
+      document.getElementById('edit-student-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const sid = document.getElementById('edit-student-id').value;
+        const st = state.students.find(x => x.id === sid);
+        if (!st) return;
+        st.name = document.getElementById('edit-student-name').value.trim();
+        st.phone = document.getElementById('edit-student-phone').value.trim();
+        st.startDate = document.getElementById('edit-student-start').value;
+        syncUpsertStudent(st);
+        saveCloudState();
+        populateStudentPresetSelect();
+        renderStudents();
+        renderAttendance();
+        renderCalcStudentList();
+        closeEditModal();
+        showToast(`已更新「${st.name}」的姓名、手機與起始日`);
+      });
+
       list.querySelectorAll('.del-holiday-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const d = btn.getAttribute('data-del-holiday');
@@ -1846,77 +2086,110 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
 
     async function syncToSupabase(silent = false) {
       const { url, key } = getSupabaseConfig();
+      const headers = {
+        'apikey': key,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      };
+      if (!key.startsWith('sb_publishable_')) headers['Authorization'] = `Bearer ${key}`;
       try {
-        const res = await fetch(`${url}/rest/v1/nice_day_state`, {
+        const studentRows = state.students.map(st => ({
+          id: st.id,
+          name: st.name,
+          course_id: st.courseId,
+          term: st.term,
+          completed: st.completed,
+          pending_makeup: st.pendingMakeup,
+          default_slot_id: st.defaultSlotId,
+          status: st.status,
+          start_date: st.startDate,
+          tuition: st.tuition,
+          paid: st.paid
+        }));
+        const resS = await fetch(`${url}/rest/v1/nice_day_students?on_conflict=id`, {
           method: 'POST',
-          headers: {
-            'apikey': key,
-            'Authorization': `Bearer ${key}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates,return=representation'
-          },
-          body: JSON.stringify({
-            id: 'main',
-            students: state.students,
-            holidays: state.holidays,
-            roll_call_records: state.rollCallRecords,
-            makeup_checkins: state.makeupCheckins,
-            updated_at: new Date().toISOString()
-          })
+          headers,
+          body: JSON.stringify(studentRows)
         });
-        if (!res.ok) {
-          const errText = await res.text();
-          if (res.status === 404 || errText.includes('PGRST205') || errText.includes('nice_day_state')) {
-            setCloudStatus('error', '尚未偵測到雲端資料表 (nice_day_state)', '請先複製「建表 SQL」到 Supabase SQL Editor 貼上執行 Run，再按一次「重新同步」。');
-            if (!silent) showToast('尚未建表，請先在 Supabase 執行「建表 SQL」', 'warn');
+        if (!resS.ok) {
+          const errText = await resS.text();
+          if (resS.status === 404 || errText.includes('PGRST205')) {
+            setCloudStatus('error', '尚未偵測到雲端資料表 (nice_day_students)', '請確認已在 Supabase 建立 nice_day_students 等資料表。');
+            if (!silent) showToast('尚未建表，請確認 Supabase 資料表', 'warn');
             return;
           }
-          throw new Error(`HTTP ${res.status}: ${errText}`);
+          throw new Error(`HTTP ${resS.status}: ${errText}`);
+        }
+        if (state.holidays.length > 0) {
+          await fetch(`${url}/rest/v1/nice_day_holidays?on_conflict=date`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(state.holidays.map(h => ({ date: h.date, name: h.name })))
+          });
         }
         const nowStr = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
-        setCloudStatus('synced', `已同步至 Supabase 雲端（${nowStr}）`, `資料已安全寫入 ${url}，可直接在 GitHub Pages 讀取。`);
+        setCloudStatus('synced', `已同步至 Supabase 雲端（${nowStr}）`, `已連線至 ${url} 的 nice_day_students / nice_day_holidays 資料表。`);
+        if (typeof setSbStatus === 'function') setSbStatus(true, '已同步');
         if (!silent) showToast('已成功將資料同步至 Supabase 雲端！');
       } catch (err) {
         setCloudStatus('error', '連線或同步失敗', String(err.message || err));
-        if (!silent) showToast('同步失敗，請檢查 Supabase URL / Key 或是否已執行建表 SQL', 'warn');
+        if (!silent) showToast('同步失敗，請檢查 Supabase URL / Key 或網路連線', 'warn');
       }
     }
 
     async function pullFromSupabase(silent = false) {
       const { url, key } = getSupabaseConfig();
+      const headers = {
+        'apikey': key
+      };
+      if (!key.startsWith('sb_publishable_')) headers['Authorization'] = `Bearer ${key}`;
       try {
-        const res = await fetch(`${url}/rest/v1/nice_day_state?id=eq.main&select=*`, {
-          headers: {
-            'apikey': key,
-            'Authorization': `Bearer ${key}`
-          }
-        });
-        if (!res.ok) {
-          const errText = await res.text();
-          if (res.status === 404 || errText.includes('PGRST205') || errText.includes('nice_day_state')) {
-            setCloudStatus('error', '尚未偵測到雲端資料表 (nice_day_state)', '請先複製「建表 SQL」到 Supabase SQL Editor 執行 Run，再按「重新同步」。');
-            if (!silent) showToast('雲端尚未建表，請先執行建表 SQL', 'warn');
+        const [resS, resH] = await Promise.all([
+          fetch(`${url}/rest/v1/nice_day_students?select=*`, { headers }),
+          fetch(`${url}/rest/v1/nice_day_holidays?select=*`, { headers })
+        ]);
+        if (!resS.ok) {
+          const errText = await resS.text();
+          if (resS.status === 404 || errText.includes('PGRST205')) {
+            setCloudStatus('error', '尚未偵測到雲端資料表 (nice_day_students)', '請確認已在 Supabase 建立 nice_day_students 等資料表。');
+            if (!silent) showToast('雲端尚未建表，請確認 Supabase 資料表', 'warn');
             return;
           }
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(`HTTP ${resS.status}`);
         }
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length > 0) {
-          const row = rows[0];
-          if (Array.isArray(row.students)) state.students = row.students;
-          if (Array.isArray(row.holidays)) state.holidays = row.holidays;
-          if (row.roll_call_records && typeof row.roll_call_records === 'object') state.rollCallRecords = row.roll_call_records;
-          if (Array.isArray(row.makeup_checkins)) state.makeupCheckins = row.makeup_checkins;
-          populateStudentPresetSelect();
-          renderHolidays();
-          renderStudents();
-          renderSchedule();
-          renderAttendance();
-          setCloudStatus('synced', '已從 Supabase 載入雲端資料', `連線專案：${url}`);
+        const studentRows = await resS.json();
+        const holidayRows = resH.ok ? await resH.json() : [];
+        if (Array.isArray(studentRows) && studentRows.length > 0) {
+          state.students = studentRows.map(r => ({
+            id: r.id,
+            name: r.name,
+            courseId: r.course_id,
+            term: Number(r.term) || 1,
+            completed: Number(r.completed) || 0,
+            pendingMakeup: Number(r.pending_makeup) || 0,
+            defaultSlotId: r.default_slot_id || 's1',
+            status: r.status || 'active',
+            startDate: r.start_date || '2026-12-07',
+            tuition: Number(r.tuition) || 0,
+            paid: Boolean(r.paid)
+          }));
+        }
+        if (Array.isArray(holidayRows) && holidayRows.length > 0) {
+          state.holidays = holidayRows.map(h => ({ date: h.date, name: h.name }));
+        }
+        populateStudentPresetSelect();
+        renderHolidays();
+        renderStudents();
+        renderSchedule();
+        renderAttendance();
+        if (Array.isArray(studentRows) && studentRows.length > 0) {
+          setCloudStatus('synced', '已從 Supabase 載入雲端資料', `已連線至 ${url}`);
+          if (typeof setSbStatus === 'function') setSbStatus(true, '已連線');
           if (!silent) showToast('已從 Supabase 雲端載入最新資料！');
         } else {
-          setCloudStatus('local', '雲端資料表已就緒（尚無資料）', '請點擊「重新同步」將目前本機學員與課表寫入雲端。');
-          if (!silent) showToast('雲端尚無資料，可點擊「重新同步」上傳目前資料');
+          setCloudStatus('local', '雲端資料表已就緒（尚無資料）', '請點擊「重新同步」將目前本機學員與假日寫入雲端。');
+          if (typeof setSbStatus === 'function') setSbStatus(true, '就緒');
+          if (!silent) showToast('雲端資料表已就緒，可點擊「重新同步」上傳目前資料');
         }
       } catch (err) {
         if (!silent) showToast('讀取雲端失敗，目前以本機資料顯示', 'warn');
@@ -2118,6 +2391,7 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
       document.getElementById('add-student-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('new-student-name').value.trim();
+        const phone = document.getElementById('new-student-phone').value.trim();
         const courseId = document.getElementById('new-student-course').value;
         const term = Number(document.getElementById('new-student-term').value);
         const startDate = document.getElementById('new-student-start').value;
@@ -2135,6 +2409,7 @@ CREATE POLICY "Allow public access makeups" ON nice_day_makeups FOR ALL USING (t
           defaultSlotId: matchingSlot.id,
           status: 'active',
           startDate,
+          phone,
           tuition,
           paid
         };
