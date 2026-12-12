@@ -653,13 +653,13 @@
           </details>
 
           <!-- Collapsible Make-up Booking -->
-          <details class="bg-white rounded-3xl p-5 sm:p-6 border theme-border group">
-            <summary class="flex items-center justify-between gap-3 cursor-pointer list-none select-none focus:outline-none">
+          <details id="sp-makeup-details" class="bg-white rounded-3xl p-5 sm:p-6 border theme-border group">
+            <summary id="sp-makeup-summary" class="flex items-center justify-between gap-3 cursor-pointer list-none select-none focus:outline-none">
               <div>
-                <h3 class="font-bold text-base text-[#242B26]">我要補課（點此展開／收合）</h3>
+                <h3 id="sp-makeup-heading" class="font-bold text-base text-[#242B26]">我要補課（點此展開／收合）</h3>
                 <p id="sp-makeup-deadline-text" class="text-xs text-[#C87D55] font-semibold mt-0.5">計算補課期限中...</p>
               </div>
-              <i data-lucide="chevron-down" class="w-5 h-5 text-[#5A635C] shrink-0 transition-transform group-open:rotate-180"></i>
+              <i id="sp-makeup-chevron" data-lucide="chevron-down" class="w-5 h-5 text-[#5A635C] shrink-0 transition-transform group-open:rotate-180"></i>
             </summary>
 
             <div class="space-y-3.5 mt-4 pt-4 border-t theme-border">
@@ -670,17 +670,56 @@
                 </button>
               </div>
 
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="text-[#5A635C]">僅顯示尚有補課名額的時段</span>
+              <div class="flex items-center justify-between gap-2 text-xs flex-wrap">
+                <span class="text-[#5A635C]">點選月曆中<strong class="text-[#242B26]">亮色可補課日期</strong>即可選課</span>
                 <div class="flex items-center gap-2">
-                  <label for="sp-use-credits" class="text-[#5A635C]">使用額度：</label>
+                  <label for="sp-use-credits" class="text-[#5A635C]">可用額度：</label>
                   <select id="sp-use-credits" class="rounded-lg border theme-border bg-[#FAF7F2] px-2.5 py-1 font-semibold text-[#242B26] focus:outline-none">
                     <option value="1">1 堂</option>
                   </select>
                 </div>
               </div>
 
-              <div id="sp-makeup-slots" class="space-y-2.5"></div>
+              <!-- Make-up Eligible Calendar -->
+              <div class="bg-[#FAF7F2] rounded-2xl p-3.5 border theme-border space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 id="sp-makeup-cal-title" class="text-sm font-bold text-[#242B26]">2026 年 12 月</h4>
+                  <div class="flex items-center gap-1.5">
+                    <button id="sp-makeup-prev-month" type="button" class="px-2.5 py-1 rounded-lg bg-white border theme-border text-xs font-semibold hover:bg-black/5">上個月</button>
+                    <button id="sp-makeup-next-month" type="button" class="px-2.5 py-1 rounded-lg bg-white border theme-border text-xs font-semibold hover:bg-black/5">下個月</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#5A635C]">
+                  <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+                </div>
+                <div id="sp-makeup-cal-grid" class="grid grid-cols-7 gap-1"></div>
+                <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-[#5A635C]">
+                  <span><span class="inline-block w-2.5 h-2.5 rounded bg-white border-2 theme-border align-middle mr-1"></span>亮色＝可補課</span>
+                  <span><span class="inline-block w-2.5 h-2.5 rounded bg-black/10 align-middle mr-1"></span>反灰＝無課或逾期</span>
+                  <span><span class="inline-block w-2.5 h-2.5 rounded holiday-surface border align-middle mr-1"></span>斜紋＝假日停課</span>
+                </div>
+              </div>
+
+              <!-- Selected Date Slots -->
+              <div class="space-y-2">
+                <div id="sp-selected-date-title" class="text-xs font-bold text-[#242B26]">請點選上方月曆日期</div>
+                <div id="sp-makeup-slots" class="space-y-2.5"></div>
+              </div>
+
+              <!-- Booked Make-up History -->
+              <div id="sp-booked-makeups-wrap" class="hidden space-y-2 pt-2 border-t theme-border">
+                <div class="text-xs font-bold text-[#242B26]">已預約補課紀錄（課前 1.5 小時可取消）</div>
+                <div id="sp-booked-makeups-list" class="space-y-2"></div>
+              </div>
+
+              <!-- Weekly Schedule Quick Reference -->
+              <details class="bg-[#FAF7F2] rounded-2xl p-3 border theme-border">
+                <summary class="text-xs font-bold text-[#242B26] cursor-pointer select-none flex items-center justify-between">
+                  <span>📋 查看本分校一週固定課表對照（週一～週日）</span>
+                  <span class="text-[11px] text-[#5A635C] font-normal">點此展開</span>
+                </summary>
+                <div id="sp-weekly-ref-grid" class="mt-2.5 pt-2.5 border-t theme-border space-y-1.5 text-xs"></div>
+              </details>
             </div>
           </details>
         </section>
@@ -1219,6 +1258,10 @@
       scheduleFilter: 'all',
       activeSlotId: 'hw1',
       rollCallWeekMode: 'upcoming',
+      spMakeupCalYear: new Date().getFullYear(),
+      spMakeupCalMonth: new Date().getMonth(),
+      spSelectedMakeupDate: '',
+      editingDiscountId: null,
       hasUnsyncedLocalChanges: false,
       discounts: [
         { id: 'd_none', name: '無額外折扣', rate: 1 },
@@ -2062,7 +2105,11 @@
           <div class="rounded-2xl border ${holidayName ? 'holiday-surface' : (isToday ? 'bg-white border-[#C87D55] ring-1 ring-[#C87D55]/30' : 'bg-white theme-border')} flex flex-col overflow-hidden">
             <div class="${holidayName ? 'holiday-header' : 'theme-soft-bg theme-accent-text'} border-b theme-border px-3 py-2.5 text-center font-bold text-sm">
               ${day}${isToday ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#C87D55] text-white ml-1">今日</span>' : ''}
-              ${holidayName ? `<div class="text-[10px] font-semibold text-white/95 mt-0.5">休｜${holidayName}</div>` : ''}
+              ${holidayName ? (() => {
+                const isNat = holidayName.includes('(國定假日)');
+                const cleanTitle = holidayName.replace(/\s*\(國定假日\)/g, '').trim();
+                return `<div class="text-[10px] font-semibold text-white/95 mt-0.5 leading-snug"><div>休｜${cleanTitle}</div>${isNat ? '<div class="text-[9px] font-normal opacity-90">(國定假日)</div>' : ''}</div>`;
+              })() : ''}
             </div>
             <div class="p-2.5 space-y-2.5 flex-1">
               ${daySlots.length === 0
@@ -2199,7 +2246,11 @@
               ${isToday ? '<span class="text-[9px] px-1 rounded bg-[#4A6B53] text-white">今</span>' : ''}
             </div>
             ${holidayName
-              ? `<div class="text-[10px] font-bold px-1.5 py-0.5 rounded holiday-badge leading-tight">休｜${holidayName}</div>`
+              ? (() => {
+                  const isNat = holidayName.includes('(國定假日)');
+                  const cleanTitle = holidayName.replace(/\s*\(國定假日\)/g, '').trim();
+                  return `<div class="text-[10px] font-bold px-1.5 py-1 rounded holiday-badge leading-snug"><div>休｜${cleanTitle}</div>${isNat ? '<div class="text-[9px] font-medium opacity-90">(國定假日)</div>' : ''}</div>`;
+                })()
               : [...daySlots].sort((a, b) => a.time.localeCompare(b.time)).map(sl => {
                   const badgeCol = COLOR_STYLES[sl.color] || 'bg-white border-[#E8E1D5] text-[#242B26]';
                   return `
@@ -2357,13 +2408,25 @@
         return;
       }
 
+      const nowRc = new Date();
+      const todayIdxRc = WEEKDAYS.indexOf(getTodayWeekday());
+      const slotDayIdx = WEEKDAYS.indexOf(slot.day);
+      const forwardDaysRc = slotDayIdx >= 0 ? (slotDayIdx - todayIdxRc + 7) % 7 : 0;
+      const isLastWeekRc = state.rollCallWeekMode === 'last_week' && (state.role === 'boss' || state.role === 'admin_huwei' || state.role === 'admin_xiluo');
+      const offsetDaysRc = isLastWeekRc ? (forwardDaysRc - 7) : forwardDaysRc;
+      const activeSlotDateObj = new Date(nowRc.getFullYear(), nowRc.getMonth(), nowRc.getDate() + offsetDaysRc);
+      const activeSlotDateStr = formatDateStr(activeSlotDateObj);
+      const activeSlotMD = `${activeSlotDateObj.getMonth() + 1}/${activeSlotDateObj.getDate()}`;
+
       const enrolledStudents = getBranchStudents().filter(s => s.status === 'active' && s.defaultSlotId === slot.id);
-      const makeupHere = state.makeupCheckins.filter(m => m.slotId === slot.id);
+      const makeupHere = state.makeupCheckins.filter(m => m.slotId === slot.id && (!m.date || m.date === activeSlotDateStr));
 
       let presentCount = 0;
       let leaveCount = 0;
       enrolledStudents.forEach(st => {
-        const status = state.rollCallRecords[`${slot.id}_${st.id}`];
+        const rawStatus = state.rollCallRecords[`${slot.id}_${st.id}`];
+        const isPreLeave = Array.isArray(st.preLeaves) && st.preLeaves.includes(activeSlotDateStr);
+        const status = rawStatus || (isPreLeave ? 'leave' : 'none');
         if (status === 'present') presentCount++;
         if (status === 'leave') leaveCount++;
       });
@@ -2407,21 +2470,23 @@
         }
         list.innerHTML = enrolledStudents.map((st) => {
           const key = `${slot.id}_${st.id}`;
-          const status = state.rollCallRecords[key] || 'none';
+          const isPreLeave = Array.isArray(st.preLeaves) && st.preLeaves.includes(activeSlotDateStr);
+          const status = state.rollCallRecords[key] || (isPreLeave ? 'leave' : 'none');
           const isOverCapStudent = overCapIds.has(st.id);
           return `
-            <div class="p-3.5 rounded-xl bg-[#FAF7F2] border ${isOverCapStudent ? 'border-[#F0CD95]' : 'theme-border'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="p-3.5 rounded-xl bg-[#FAF7F2] border ${isPreLeave ? 'border-[#C87D55]/60' : (isOverCapStudent ? 'border-[#F0CD95]' : 'theme-border')} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div class="font-bold text-sm text-[#242B26] flex items-center gap-1.5 flex-wrap">
                   <span>${st.name}</span>
                   <span class="text-xs font-normal text-[#5A635C]">(第 ${st.term} 期・${st.completed}/8 堂)</span>
+                  ${isPreLeave ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#C87D55]/15 text-[#9C4D25] border border-[#C87D55]/30">已線上請假（${activeSlotMD}）</span>` : ''}
                   ${isOverCapStudent ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCE2B8] text-[#8A5A19] border border-[#F0CD95]">特開超額 +1</span>' : ''}
                 </div>
                 <div class="text-xs text-[#5A635C] mt-0.5">待補課：${st.pendingMakeup} 堂 ・ ${st.paid ? '已繳費' : '未繳費'}</div>
               </div>
               <div class="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto shrink-0 items-center">
                 <button type="button" data-rc-student="${st.id}" data-rc-action="present" class="rc-btn px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-semibold border ${status === 'present' ? 'theme-btn-primary border-transparent' : 'bg-white text-[#242B26] theme-border'}">出席 ✓</button>
-                <button type="button" data-rc-student="${st.id}" data-rc-action="leave" class="rc-btn px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-semibold border ${status === 'leave' ? 'bg-[#C87D55] text-white border-[#C87D55]' : 'bg-white text-[#242B26] theme-border'}">請假 (+1待補)</button>
+                <button type="button" data-rc-student="${st.id}" data-rc-action="leave" class="rc-btn px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-semibold border ${status === 'leave' ? 'bg-[#C87D55] text-white border-[#C87D55]' : 'bg-white text-[#242B26] theme-border'}">${status === 'leave' ? '已請假 ✓' : '請假 (+1待補)'}</button>
               </div>
             </div>
           `;
@@ -2435,10 +2500,14 @@
             if (!st) return;
 
             const key = `${slot.id}_${sid}`;
-            const prev = state.rollCallRecords[key] || 'none';
+            const isPreLeave = Array.isArray(st.preLeaves) && st.preLeaves.includes(activeSlotDateStr);
+            const prev = state.rollCallRecords[key] || (isPreLeave ? 'leave' : 'none');
             if (prev === action) return;
             if (prev === 'present') st.completed = Math.max(0, st.completed - 1);
-            if (prev === 'leave') st.pendingMakeup = Math.max(0, st.pendingMakeup - 1);
+            if (prev === 'leave') {
+              st.pendingMakeup = Math.max(0, st.pendingMakeup - 1);
+              if (isPreLeave) st.preLeaves = st.preLeaves.filter(d => d !== activeSlotDateStr);
+            }
 
             state.rollCallRecords[key] = action;
             if (action === 'present') {
@@ -2464,10 +2533,11 @@
       } else {
         makeupList.innerHTML = candidates.map(st => {
           const diff = st.courseName === slot.name ? 0 : Math.max(0, slot.price - st.pricePerClass);
+          const bookedThisDate = makeupHere.some(m => m.studentId === st.id && m.date === activeSlotDateStr);
           return `
-            <div class="p-3.5 rounded-xl bg-[#FAF7F2] border theme-border space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-sm text-[#242B26]">${st.name}</span>
+            <div class="p-3.5 rounded-xl bg-[#FAF7F2] border ${bookedThisDate ? 'border-[#4A6B53]' : 'theme-border'} space-y-2">
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <span class="font-bold text-sm text-[#242B26]">${st.name} ${bookedThisDate ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#4A6B53]/15 text-[#3A5642] font-bold">已預約 ${activeSlotMD}</span>` : ''}</span>
                 <span class="text-xs font-semibold text-[#C87D55]">待補 ${st.pendingMakeup} 堂</span>
               </div>
               <div class="text-xs text-[#5A635C]">原課：${st.courseName} (NT$ ${st.pricePerClass})</div>
@@ -2492,7 +2562,7 @@
 
             st.pendingMakeup -= 1;
             st.completed = Math.min(8, st.completed + 1);
-            state.makeupCheckins.push({ slotId: slot.id, studentId: sid, diff });
+            state.makeupCheckins.push({ slotId: slot.id, studentId: sid, diff, date: activeSlotDateStr });
             saveCloudState();
             showToast(`${st.name} 補課報到完成${diff > 0 ? `（補差額 NT$ ${diff}）` : ''}`);
             renderStudents();
@@ -2561,11 +2631,111 @@
       renderDiscountCheckboxes('edit-student-discount-list', getCheckedDiscounts('edit-student-discount-list'));
 
       const tags = document.getElementById('discount-tags-list');
-      tags.innerHTML = state.discounts.filter(d => d.id !== 'd_none').map(d => `
-        <span class="px-3 py-1 rounded-full bg-[#FAF7F2] theme-border text-[#242B26] font-medium border text-xs">
-          ${d.name} (${d.rate === 1 ? '原價' : Math.round(d.rate * 100) + '折'})
-        </span>
-      `).join('');
+      const editableDiscounts = state.discounts.filter(d => d.id !== 'd_none');
+      if (editableDiscounts.length === 0) {
+        tags.innerHTML = `<span class="text-xs text-[#5A635C]">目前尚無自訂優惠折扣。</span>`;
+        return;
+      }
+      tags.innerHTML = editableDiscounts.map(d => {
+        if (state.editingDiscountId === d.id) {
+          return `
+            <div class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#FAF7F2] border-2 border-[#B48A8A] text-xs">
+              <input type="text" data-edit-disc-name="${d.id}" value="${d.name}" class="w-32 rounded-lg border theme-border bg-white px-2 py-1 text-xs font-medium text-[#242B26] focus:outline-none" />
+              <input type="number" step="0.01" min="0.1" max="0.99" data-edit-disc-rate="${d.id}" value="${d.rate}" class="w-20 rounded-lg border theme-border bg-white px-2 py-1 text-xs font-medium text-[#242B26] focus:outline-none" />
+              <button type="button" data-save-disc="${d.id}" class="save-disc-btn px-2.5 py-1 rounded-lg theme-btn-primary text-[11px] font-semibold">儲存</button>
+              <button type="button" class="cancel-disc-btn px-2 py-1 rounded-lg bg-white border theme-border text-[#5A635C] text-[11px] font-semibold hover:bg-black/5">取消</button>
+            </div>
+          `;
+        }
+        return `
+          <span class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#FAF7F2] theme-border text-[#242B26] font-medium border text-xs">
+            <span>${d.name} (${d.rate === 1 ? '原價' : Math.round(d.rate * 100) + '折'})</span>
+            <button type="button" data-edit-disc="${d.id}" class="edit-disc-btn px-2 py-0.5 rounded-full bg-white border theme-border text-[11px] font-semibold text-[#242B26] hover:bg-black/5">編輯</button>
+            <button type="button" data-del-disc="${d.id}" class="del-disc-btn px-2 py-0.5 rounded-full bg-white border theme-border text-[11px] font-semibold text-[#9C4D25] hover:bg-[#C87D55]/15">刪除</button>
+          </span>
+        `;
+      }).join('');
+
+      tags.querySelectorAll('.edit-disc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.role !== 'boss') return;
+          state.editingDiscountId = btn.getAttribute('data-edit-disc');
+          renderDiscounts();
+        });
+      });
+
+      tags.querySelectorAll('.cancel-disc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.editingDiscountId = null;
+          renderDiscounts();
+        });
+      });
+
+      tags.querySelectorAll('.save-disc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.role !== 'boss') return;
+          const id = btn.getAttribute('data-save-disc');
+          const disc = state.discounts.find(x => x.id === id);
+          if (!disc) return;
+          const newName = (tags.querySelector(`[data-edit-disc-name="${id}"]`)?.value || '').trim();
+          const newRate = Number(tags.querySelector(`[data-edit-disc-rate="${id}"]`)?.value);
+          if (!newName || Number.isNaN(newRate) || newRate < 0.1 || newRate >= 1) {
+            showToast('請輸入有效優惠名稱與折扣數（0.10 ~ 0.99）', 'warn');
+            return;
+          }
+          disc.name = newName;
+          disc.rate = newRate;
+          state.students.forEach(st => {
+            const ids = getStudentDiscountIds(st);
+            if (ids.includes(id)) {
+              const { rate } = calcCombinedDiscountRate(ids);
+              st.tuition = Math.round(st.pricePerClass * 8 * rate);
+            }
+          });
+          state.editingDiscountId = null;
+          saveCloudState();
+          renderDiscounts();
+          renderStudents();
+          updateTuitionCalculator();
+          showToast(`已更新優惠「${newName}」`);
+        });
+      });
+
+      tags.querySelectorAll('.del-disc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.role !== 'boss') return;
+          const id = btn.getAttribute('data-del-disc');
+          if (btn.getAttribute('data-confirm') !== '1') {
+            btn.setAttribute('data-confirm', '1');
+            btn.textContent = '確定刪除?';
+            btn.classList.add('bg-[#C87D55]', 'text-white');
+            setTimeout(() => {
+              if (btn.isConnected && btn.getAttribute('data-confirm') === '1') {
+                btn.removeAttribute('data-confirm');
+                btn.textContent = '刪除';
+                btn.classList.remove('bg-[#C87D55]', 'text-white');
+              }
+            }, 3000);
+            return;
+          }
+          const target = state.discounts.find(x => x.id === id);
+          state.discounts = state.discounts.filter(x => x.id !== id);
+          state.students.forEach(st => {
+            const ids = getStudentDiscountIds(st).filter(x => x !== id);
+            if (ids.length === 0) ids.push('d_none');
+            st.discountIds = ids;
+            st.discountId = ids[0];
+            const { rate } = calcCombinedDiscountRate(ids);
+            st.tuition = Math.round(st.pricePerClass * 8 * rate);
+          });
+          if (state.editingDiscountId === id) state.editingDiscountId = null;
+          saveCloudState();
+          renderDiscounts();
+          renderStudents();
+          updateTuitionCalculator();
+          showToast(`已刪除優惠「${target ? target.name : ''}」`);
+        });
+      });
     }
 
     function populateStudentPresetSelect() {
@@ -2682,9 +2852,32 @@
         <div class="leading-relaxed">本期尚餘 ${remainingCount} 堂課（${slot ? `${slot.day} ${slot.time} ${slot.name}` : st.courseName}）</div>
         <div class="leading-relaxed">可直接預先選擇日期請假</div>
       `;
-      document.getElementById('sp-makeup-deadline-text').innerHTML = st.renewNextTerm
-        ? `<div class="leading-relaxed">已續報名下期：補課期限延至下期結束前</div><div class="leading-relaxed">補課有效期限：${nextTermEndDate}</div>`
-        : `<div class="leading-relaxed">未續報下期：須於當期結束前完成補課</div><div class="leading-relaxed">補課有效期限：${currentEndDate}</div>`;
+      const myMakeupCount = state.makeupCheckins.filter(m => m.studentId === st.id).length;
+      const hasMakeupAccess = st.pendingMakeup > 0 || myMakeupCount > 0;
+      const makeupDetEl = document.getElementById('sp-makeup-details');
+      const makeupSumEl = document.getElementById('sp-makeup-summary');
+      const makeupHeadEl = document.getElementById('sp-makeup-heading');
+      const makeupChevEl = document.getElementById('sp-makeup-chevron');
+      if (makeupDetEl && makeupSumEl && makeupHeadEl && makeupChevEl) {
+        makeupDetEl.dataset.locked = hasMakeupAccess ? '0' : '1';
+        if (!hasMakeupAccess) {
+          makeupDetEl.open = false;
+          makeupHeadEl.textContent = '我要補課';
+          makeupChevEl.classList.add('hidden');
+          makeupSumEl.classList.remove('cursor-pointer');
+          makeupSumEl.classList.add('cursor-default', 'opacity-75');
+        } else {
+          makeupHeadEl.textContent = '我要補課（點此展開／收合）';
+          makeupChevEl.classList.remove('hidden');
+          makeupSumEl.classList.add('cursor-pointer');
+          makeupSumEl.classList.remove('cursor-default', 'opacity-75');
+        }
+      }
+      document.getElementById('sp-makeup-deadline-text').innerHTML = !hasMakeupAccess
+        ? `<div class="leading-relaxed text-[#5A635C] font-normal">目前無待補課堂數</div><div class="leading-relaxed text-[#5A635C] font-normal">請假後將自動增加補課額度並開啟預約</div>`
+        : (st.renewNextTerm
+            ? `<div class="leading-relaxed">已續報名下期：補課期限延至下期結束前</div><div class="leading-relaxed">補課有效期限：${nextTermEndDate}</div>`
+            : `<div class="leading-relaxed">未續報下期：須於當期結束前完成補課</div><div class="leading-relaxed">補課有效期限：${currentEndDate}</div>`);
       document.getElementById('sp-toggle-renew-btn').textContent = st.renewNextTerm ? '已續報下期（點擊改為不續報）' : '未續報下期（點擊改為續報）';
 
       // Build upcoming scheduled class dates skipping holidays
@@ -2743,16 +2936,22 @@
           const hoursLeft = getHoursUntilClass(item.date, slot ? slot.time : '18:00');
           const isBlocked = state.role === 'student' && hoursLeft < 1.5;
           return `
-            <div class="p-3 rounded-2xl bg-[#FAF7F2] border theme-border flex items-center justify-between gap-3">
+            <div class="p-3 rounded-2xl bg-[#FAF7F2] border ${item.isLeft ? 'border-[#C87D55]/40' : 'theme-border'} flex items-center justify-between gap-3">
               <div>
-                <div class="text-sm font-bold text-[#242B26]">第 ${item.index} 堂｜${item.date}（${slot ? slot.day : ''}）${item.isToday ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-[#C87D55] text-white">今日</span>' : ''}</div>
+                <div class="text-sm font-bold text-[#242B26] flex items-center gap-1.5 flex-wrap">
+                  <span>第 ${item.index} 堂｜${item.date}（${slot ? slot.day : ''}）</span>
+                  ${item.isToday ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#C87D55] text-white">今日</span>' : ''}
+                  ${item.isLeft ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#C87D55]/15 text-[#9C4D25] font-bold">已請假</span>' : ''}
+                </div>
                 <div class="text-xs text-[#5A635C]">${slot ? `${slot.time} ・ ${slot.name}` : st.courseName}</div>
               </div>
               ${item.isLeft
-                ? `<span class="px-3 py-1.5 rounded-xl bg-black/10 text-[#5A635C] text-xs font-semibold shrink-0">已預先請假</span>`
+                ? ((state.role !== 'student' || hoursLeft >= 1.5)
+                    ? `<button type="button" data-cancel-leave-date="${item.date}" class="sp-cancel-leave-btn px-3.5 py-1.5 rounded-xl bg-white border border-[#9C4D25]/40 hover:bg-[#C87D55]/10 text-[#9C4D25] text-xs font-semibold shrink-0 transition-colors">取消請假</button>`
+                    : `<span class="px-3 py-1.5 rounded-xl bg-black/10 text-[#5A635C] text-xs font-semibold shrink-0">1.5h內請來電改</span>`)
                 : isBlocked
                   ? `<button type="button" data-blocked-date="${item.date}" class="sp-blocked-leave-btn px-3 py-1.5 rounded-xl bg-[#C87D55]/15 border border-[#C87D55]/40 text-[#9C4D25] text-xs font-semibold shrink-0">請電話請假</button>`
-                  : `<button type="button" data-preleave-date="${item.date}" class="sp-preleave-btn px-3.5 py-1.5 rounded-xl bg-[#C87D55] hover:bg-[#B06944] text-white text-xs font-semibold shrink-0">預先請假 (+1 補課)</button>`
+                  : `<button type="button" data-preleave-date="${item.date}" class="sp-preleave-btn px-3.5 py-1.5 rounded-xl bg-[#C87D55] hover:bg-[#B06944] text-white text-xs font-semibold shrink-0">我要請假 (補課+1)</button>`
               }
             </div>
           `;
@@ -2763,6 +2962,31 @@
             warnEl.innerHTML = `距離上課不足 1.5 小時，禁止線上請假！請來電 <strong>${leaveBranchInfo.name}</strong>（<a href="tel:${leaveBranchInfo.phone}" class="underline font-bold">${leaveBranchInfo.phone}</a>）辦理請假，由行政或老闆為您登記。`;
             warnEl.classList.remove('hidden');
             showToast(`不足 1.5 小時，請來電 ${leaveBranchInfo.phone} 請假`, 'warn');
+          });
+        });
+
+        upContainer.querySelectorAll('.sp-cancel-leave-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ds = btn.getAttribute('data-cancel-leave-date');
+            if (state.role === 'student') {
+              const hoursLeft = getHoursUntilClass(ds, slot ? slot.time : '18:00');
+              if (hoursLeft < 1.5) {
+                warnEl.innerHTML = `距離上課不足 1.5 小時，禁止線上取消請假！請來電 <strong>${leaveBranchInfo.name}</strong>（<a href="tel:${leaveBranchInfo.phone}" class="underline font-bold">${leaveBranchInfo.phone}</a>）辦理。`;
+                warnEl.classList.remove('hidden');
+                showToast(`不足 1.5 小時，請來電 ${leaveBranchInfo.phone}`, 'warn');
+                return;
+              }
+            }
+            st.preLeaves = (st.preLeaves || []).filter(d => d !== ds);
+            st.pendingMakeup = Math.max(0, st.pendingMakeup - 1);
+            if (slot && state.rollCallRecords[`${slot.id}_${st.id}`] === 'leave') {
+              delete state.rollCallRecords[`${slot.id}_${st.id}`];
+            }
+            saveCloudState();
+            renderStudents();
+            renderAttendance();
+            renderStudentPortal();
+            showToast(`已取消 ${ds} 請假（待補課額度 -1）`);
           });
         });
 
@@ -2798,42 +3022,206 @@
         credSel.innerHTML = Array.from({ length: st.pendingMakeup }, (_, i) => `<option value="${i + 1}">${i + 1} 堂額度</option>`).join('');
       }
 
-      // Available make-up slots in student's branch
-      const slotsContainer = document.getElementById('sp-makeup-slots');
-      const branchSlots = state.slots.filter(s => s.branch === st.branch);
-      slotsContainer.innerHTML = branchSlots.map(s => {
-        const used = state.makeupCheckins.filter(m => m.slotId === s.id).length;
-        const avail = Math.max(0, s.makeupCap - used);
-        const diff = s.name === st.courseName ? 0 : Math.max(0, s.price - st.pricePerClass);
-        return `
-          <div class="p-3.5 rounded-2xl bg-[#FAF7F2] border theme-border flex items-center justify-between gap-3">
-            <div>
-              <div class="font-bold text-sm text-[#242B26]">${s.day} ${s.time} ・ ${s.name}</div>
-              <div class="text-xs text-[#5A635C] mt-0.5">剩餘補課名額：${avail}/${s.makeupCap} ・ ${diff > 0 ? `需補差額 NT$ ${diff}` : '免補差額'}</div>
+      // Interactive Make-up Calendar + Date-Specific Slots + Weekly Reference
+      const deadlineDate = st.renewNextTerm ? nextTermEndDate : currentEndDate;
+      const branchSlots = state.slots.filter(s => s.branch === st.branch && !s.paused);
+
+      // Weekly schedule quick reference
+      const weeklyRefEl = document.getElementById('sp-weekly-ref-grid');
+      if (weeklyRefEl) {
+        weeklyRefEl.innerHTML = WEEKDAYS.map(wd => {
+          const wdSlots = branchSlots.filter(s => s.day === wd).sort((a, b) => a.time.localeCompare(b.time));
+          if (wdSlots.length === 0) return '';
+          return `
+            <div class="flex items-start gap-2 py-1 border-b border-black/5 last:border-b-0">
+              <span class="font-bold text-[#242B26] w-9 shrink-0">${wd}</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${wdSlots.map(s => `<span class="px-2 py-0.5 rounded-lg bg-white border theme-border text-[11px] text-[#242B26]">${s.time} ${s.name}</span>`).join('')}
+              </div>
             </div>
-            <button type="button" data-sp-book="${s.id}" data-sp-diff="${diff}" ${st.pendingMakeup <= 0 || avail <= 0 ? 'disabled' : ''} class="sp-book-btn px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 ${st.pendingMakeup <= 0 || avail <= 0 ? 'bg-black/10 text-[#5A635C] cursor-not-allowed' : 'theme-btn-primary'}">
-              ${avail <= 0 ? '額滿' : '預約補課'}
-            </button>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).filter(Boolean).join('') || '<div class="text-[#5A635C]">本分校尚無排課</div>';
+      }
 
-      slotsContainer.querySelectorAll('.sp-book-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sid = btn.getAttribute('data-sp-book');
-          const diff = Number(btn.getAttribute('data-sp-diff'));
-          if (st.pendingMakeup <= 0) return;
+      const getAvailForDate = (s, ds) => {
+        const used = state.makeupCheckins.filter(m => m.slotId === s.id && (!m.date || m.date === ds)).length;
+        return Math.max(0, s.makeupCap - used);
+      };
 
-          st.pendingMakeup -= 1;
-          st.completed = Math.min(8, st.completed + 1);
-          state.makeupCheckins.push({ slotId: sid, studentId: st.id, diff });
-          saveCloudState();
-          renderStudents();
-          renderSchedule();
-          renderStudentPortal();
-          showToast(`補課預約成功！${diff > 0 ? `請於上課時補差額 NT$ ${diff}` : '免補差額'}`);
+      const isDateEligible = (ds) => {
+        if (!ds || ds < todayStr) return false;
+        if (deadlineDate && deadlineDate !== '-' && ds > deadlineDate) return false;
+        if (holidaySet.has(ds)) return false;
+        const dt = new Date(ds + 'T00:00:00');
+        const wd = WEEKDAYS[(dt.getDay() + 6) % 7];
+        return branchSlots.some(s => s.day === wd);
+      };
+
+      // Default selected make-up date to earliest eligible date if unset or out of range
+      if (!state.spSelectedMakeupDate || !isDateEligible(state.spSelectedMakeupDate)) {
+        const findCursor = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
+        let foundDs = '';
+        for (let i = 0; i < 120; i++) {
+          const cand = formatDateStr(findCursor);
+          if (isDateEligible(cand)) {
+            foundDs = cand;
+            break;
+          }
+          findCursor.setDate(findCursor.getDate() + 1);
+        }
+        state.spSelectedMakeupDate = foundDs;
+        if (foundDs) {
+          state.spMakeupCalYear = Number(foundDs.slice(0, 4));
+          state.spMakeupCalMonth = Number(foundDs.slice(5, 7)) - 1;
+        }
+      }
+
+      const calY = state.spMakeupCalYear;
+      const calM = state.spMakeupCalMonth;
+      ensureNationalHolidaysForYear(calY);
+      const calTitleEl = document.getElementById('sp-makeup-cal-title');
+      if (calTitleEl) calTitleEl.textContent = `${calY} 年 ${calM + 1} 月`;
+
+      const firstCalDay = new Date(calY, calM, 1);
+      const calStartOffset = (firstCalDay.getDay() + 6) % 7;
+      const calDaysInMonth = new Date(calY, calM + 1, 0).getDate();
+      const calGridEl = document.getElementById('sp-makeup-cal-grid');
+      if (calGridEl) {
+        const calCells = [];
+        for (let i = 0; i < calStartOffset; i++) {
+          calCells.push(`<div class="h-10 rounded-xl"></div>`);
+        }
+        for (let d = 1; d <= calDaysInMonth; d++) {
+          const ds = formatDateStr(new Date(calY, calM, d));
+          const isHol = holidaySet.has(ds);
+          const eligible = isDateEligible(ds);
+          const isSelected = ds === state.spSelectedMakeupDate;
+          const dtObj = new Date(ds + 'T00:00:00');
+          const wdName = WEEKDAYS[(dtObj.getDay() + 6) % 7];
+          const daySlots = branchSlots.filter(s => s.day === wdName);
+          const hasAvail = daySlots.some(s => getAvailForDate(s, ds) > 0);
+          if (isHol) {
+            calCells.push(`<div title="${ds} 國定/公休假日" class="h-10 rounded-xl holiday-surface border flex flex-col items-center justify-center text-[11px] font-bold opacity-85 cursor-not-allowed"><span>${d}</span><span class="text-[8px] leading-none">休</span></div>`);
+          } else if (eligible) {
+            calCells.push(`
+              <button type="button" data-sp-cal-date="${ds}" class="sp-cal-date-btn h-10 rounded-xl border flex flex-col items-center justify-center text-xs transition-all ${isSelected ? 'theme-btn-primary border-transparent font-bold shadow-xs ring-2 ring-[#C87D55]/40' : 'bg-white border-2 theme-border text-[#242B26] font-bold hover:bg-black/5'}">
+                <span>${d}</span>
+                <span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : (hasAvail ? 'bg-[#4A6B53]' : 'bg-[#C87D55]')}"></span>
+              </button>
+            `);
+          } else {
+            calCells.push(`<div class="h-10 rounded-xl bg-black/5 border border-transparent flex items-center justify-center text-xs text-[#5A635C]/45 cursor-not-allowed">${d}</div>`);
+          }
+        }
+        calGridEl.innerHTML = calCells.join('');
+        calGridEl.querySelectorAll('.sp-cal-date-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.spSelectedMakeupDate = btn.getAttribute('data-sp-cal-date');
+            renderStudentPortal();
+          });
         });
-      });
+      }
+
+      const selDs = state.spSelectedMakeupDate;
+      const selTitleEl = document.getElementById('sp-selected-date-title');
+      const slotsContainer = document.getElementById('sp-makeup-slots');
+      if (!selDs) {
+        if (selTitleEl) selTitleEl.textContent = '目前補課期限內無可預約日期';
+        slotsContainer.innerHTML = `<div class="p-4 rounded-2xl bg-[#FAF7F2] border theme-border text-xs text-[#5A635C] text-center">請切換月份或確認補課有效期限。</div>`;
+      } else {
+        const selDt = new Date(selDs + 'T00:00:00');
+        const selWd = WEEKDAYS[(selDt.getDay() + 6) % 7];
+        const selMD = `${selDt.getMonth() + 1}月${selDt.getDate()}日`;
+        if (selTitleEl) selTitleEl.textContent = `📅 ${selMD}（${selWd}）可預約補課時段`;
+        const daySlots = branchSlots.filter(s => s.day === selWd).sort((a, b) => a.time.localeCompare(b.time));
+        slotsContainer.innerHTML = daySlots.map(s => {
+          const avail = getAvailForDate(s, selDs);
+          const diff = s.name === st.courseName ? 0 : Math.max(0, s.price - st.pricePerClass);
+          const alreadyBooked = state.makeupCheckins.some(m => m.studentId === st.id && m.slotId === s.id && m.date === selDs);
+          const tooLate = state.role === 'student' && getHoursUntilClass(selDs, s.time) < 1.5;
+          return `
+            <div class="p-3.5 rounded-2xl bg-[#FAF7F2] border theme-border flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-sm text-[#242B26]">${selMD}（${selWd}）${s.time} ・ ${s.name}</div>
+                <div class="text-xs text-[#5A635C] mt-0.5">剩餘補課名額：${avail}/${s.makeupCap} ・ ${diff > 0 ? `需補差額 NT$ ${diff}` : '免補差額'}</div>
+              </div>
+              <button type="button" data-sp-book="${s.id}" data-sp-book-date="${selDs}" data-sp-diff="${diff}" ${st.pendingMakeup <= 0 || avail <= 0 || alreadyBooked || tooLate ? 'disabled' : ''} class="sp-book-btn px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 ${alreadyBooked ? 'bg-[#4A6B53]/15 text-[#3A5642] cursor-default' : (st.pendingMakeup <= 0 || avail <= 0 || tooLate ? 'bg-black/10 text-[#5A635C] cursor-not-allowed' : 'theme-btn-primary')}">
+                ${alreadyBooked ? '已預約 ✓' : (tooLate ? '已逾時' : (avail <= 0 ? '額滿' : `預約 ${selDt.getMonth() + 1}/${selDt.getDate()}`))}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        slotsContainer.querySelectorAll('.sp-book-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-sp-book');
+            const bookDate = btn.getAttribute('data-sp-book-date');
+            const diff = Number(btn.getAttribute('data-sp-diff'));
+            if (st.pendingMakeup <= 0) return;
+
+            st.pendingMakeup -= 1;
+            st.completed = Math.min(8, st.completed + 1);
+            state.makeupCheckins.push({ slotId: sid, studentId: st.id, diff, date: bookDate });
+            saveCloudState();
+            renderStudents();
+            renderSchedule();
+            renderAttendance();
+            renderStudentPortal();
+            const bDt = new Date(bookDate + 'T00:00:00');
+            showToast(`已預約 ${bDt.getMonth() + 1}月${bDt.getDate()}日 補課！${diff > 0 ? `請於上課時補差額 NT$ ${diff}` : '免補差額'}`);
+          });
+        });
+      }
+
+      // Render booked make-ups list for this student
+      const myBookings = state.makeupCheckins
+        .map((m, idx) => ({ ...m, idx }))
+        .filter(m => m.studentId === st.id);
+      const bookedWrap = document.getElementById('sp-booked-makeups-wrap');
+      const bookedList = document.getElementById('sp-booked-makeups-list');
+      if (bookedWrap && bookedList) {
+        if (myBookings.length === 0) {
+          bookedWrap.classList.add('hidden');
+        } else {
+          bookedWrap.classList.remove('hidden');
+          bookedList.innerHTML = myBookings.map(b => {
+            const bSlot = state.slots.find(s => s.id === b.slotId);
+            const dateLabel = b.date ? (() => {
+              const bd = new Date(b.date + 'T00:00:00');
+              return `${bd.getMonth() + 1}月${bd.getDate()}日（${WEEKDAYS[(bd.getDay() + 6) % 7]}）`;
+            })() : (bSlot ? bSlot.day : '');
+            const canCancel = state.role !== 'student' || !b.date || getHoursUntilClass(b.date, bSlot ? bSlot.time : '18:00') >= 1.5;
+            return `
+              <div class="p-3 rounded-xl bg-white border theme-border flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-bold text-[#242B26]">${dateLabel} ${bSlot ? `${bSlot.time} ・ ${bSlot.name}` : ''}</div>
+                  <div class="text-[#5A635C]">${b.diff > 0 ? `需補差額 NT$ ${b.diff}` : '免補差額'}</div>
+                </div>
+                ${canCancel
+                  ? `<button type="button" data-cancel-makeup-idx="${b.idx}" class="sp-cancel-makeup-btn px-2.5 py-1.5 rounded-lg bg-[#5A635C]/15 hover:bg-[#C87D55]/20 text-[#242B26] font-semibold shrink-0">取消預約</button>`
+                  : `<span class="text-[11px] text-[#5A635C] shrink-0">1.5h內不可取消</span>`
+                }
+              </div>
+            `;
+          }).join('');
+
+          bookedList.querySelectorAll('.sp-cancel-makeup-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-cancel-makeup-idx'));
+              if (Number.isNaN(idx) || !state.makeupCheckins[idx]) return;
+              state.makeupCheckins.splice(idx, 1);
+              st.pendingMakeup += 1;
+              st.completed = Math.max(0, st.completed - 1);
+              saveCloudState();
+              renderStudents();
+              renderSchedule();
+              renderAttendance();
+              renderStudentPortal();
+              showToast('已取消補課預約，額度已退回');
+            });
+          });
+        }
+      }
     }
 
     function saveCloudState() {
@@ -3790,6 +4178,26 @@
       renderHolidays();
       renderSchedule();
       renderStudents();
+
+      // Prevent expanding make-up section when student has 0 credits and 0 bookings
+      document.getElementById('sp-makeup-summary')?.addEventListener('click', (e) => {
+        const det = document.getElementById('sp-makeup-details');
+        if (det && det.dataset.locked === '1') {
+          e.preventDefault();
+        }
+      });
+
+      // Student make-up calendar month navigation
+      document.getElementById('sp-makeup-prev-month')?.addEventListener('click', () => {
+        state.spMakeupCalMonth -= 1;
+        if (state.spMakeupCalMonth < 0) { state.spMakeupCalMonth = 11; state.spMakeupCalYear -= 1; }
+        renderStudentPortal();
+      });
+      document.getElementById('sp-makeup-next-month')?.addEventListener('click', () => {
+        state.spMakeupCalMonth += 1;
+        if (state.spMakeupCalMonth > 11) { state.spMakeupCalMonth = 0; state.spMakeupCalYear += 1; }
+        renderStudentPortal();
+      });
 
       // Holiday mini calendar navigation
       document.getElementById('hol-prev-month-btn')?.addEventListener('click', () => {
