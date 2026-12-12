@@ -1033,13 +1033,14 @@
 
       <div class="text-left space-y-1.5">
         <div class="flex items-center justify-between text-[11px] text-[#5A635C]">
-          <span>分校專屬網址（供 QR 編碼）：</span>
-          <div class="flex gap-1">
-            <button type="button" data-qr-branch="huwei" class="qr-branch-btn px-2 py-0.5 rounded bg-[#FAF7F2] border theme-border font-semibold">虎尾</button>
-            <button type="button" data-qr-branch="xiluo" class="qr-branch-btn px-2 py-0.5 rounded bg-[#FAF7F2] border theme-border font-semibold">西螺</button>
-          </div>
+          <span>系統專屬網址（登入後自動依帳號跳轉分校）：</span>
         </div>
-        <input id="qr-deploy-url" type="url" placeholder="https://你的帳號.github.io/nice-day/" class="w-full rounded-xl border theme-border bg-[#FAF7F2] px-3 py-1.5 text-xs focus:outline-none" />
+        <div class="flex items-center gap-1.5">
+          <input id="qr-deploy-url" type="url" placeholder="https://cheng19984.github.io/nice-day/" class="flex-1 min-w-0 rounded-xl border theme-border bg-[#FAF7F2] px-3 py-1.5 text-xs focus:outline-none" />
+          <button id="copy-qr-url-btn" type="button" class="px-3 py-1.5 rounded-xl bg-[#FAF7F2] hover:bg-black/5 border theme-border text-xs font-semibold text-[#242B26] shrink-0 transition-colors">
+            複製
+          </button>
+        </div>
       </div>
 
       <p class="text-xs text-[#5A635C] text-left">
@@ -3569,25 +3570,43 @@
       const qrUrlInput = document.getElementById('qr-deploy-url');
       const qrWarn = document.getElementById('qr-preview-warning');
 
-      function updateQrUrlForBranch(bKey) {
+      function updateQrUrlForBranch() {
         const isPublic = window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost');
         const base = isPublic
           ? (window.location.origin + window.location.pathname)
           : (localStorage.getItem('nice_day_github_url') || 'https://cheng19984.github.io/nice-day/');
-        const sep = base.includes('?') ? '&' : '?';
-        const fullUrl = `${base.split('?')[0]}?branch=${bKey}`;
+        const fullUrl = base.split('?')[0];
         qrUrlInput.value = fullUrl;
         qrWarn.classList.toggle('hidden', window.location.protocol.startsWith('http'));
         renderQrCodeSvg(fullUrl);
       }
 
       document.getElementById('open-qr-modal-btn').addEventListener('click', () => {
-        updateQrUrlForBranch(state.branch === 'xiluo' ? 'xiluo' : 'huwei');
+        updateQrUrlForBranch();
         qrModal.classList.remove('hidden');
       });
       document.getElementById('close-qr-modal').addEventListener('click', () => qrModal.classList.add('hidden'));
-      document.querySelectorAll('.qr-branch-btn').forEach(btn => {
-        btn.addEventListener('click', () => updateQrUrlForBranch(btn.getAttribute('data-qr-branch')));
+      document.getElementById('copy-qr-url-btn')?.addEventListener('click', async () => {
+        const urlText = qrUrlInput.value.trim();
+        if (!urlText) return;
+        const copyBtn = document.getElementById('copy-qr-url-btn');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(urlText);
+          } else {
+            qrUrlInput.select();
+            document.execCommand('copy');
+          }
+          if (copyBtn) {
+            copyBtn.textContent = '已複製 ✓';
+            setTimeout(() => { copyBtn.textContent = '複製'; }, 1800);
+          }
+          showToast('已複製網址');
+        } catch (err) {
+          qrUrlInput.select();
+          document.execCommand('copy');
+          showToast('已複製網址');
+        }
       });
       qrUrlInput.addEventListener('input', () => {
         const val = qrUrlInput.value.trim();
