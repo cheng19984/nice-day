@@ -640,14 +640,8 @@
             </summary>
 
             <div class="space-y-3.5 mt-4 pt-4 border-t theme-border">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="text-[#5A635C]">當日課程需於開課前 1.5 小時請假：</span>
-                <select id="sp-hours-before" class="rounded-xl border theme-border bg-[#FAF7F2] px-2.5 py-1.5 text-xs font-semibold text-[#242B26] focus:outline-none">
-                  <option value="3">距離上課 3 小時（可請假）</option>
-                  <option value="1.5">距離上課 1.5 小時（可請假）</option>
-                  <option value="1">距離上課 1 小時（不足 1.5 小時）</option>
-                  <option value="0.5">距離上課 30 分鐘（不足 1.5 小時）</option>
-                </select>
+              <div id="sp-leave-rule-note" class="text-xs text-[#5A635C] bg-[#FAF7F2] rounded-xl px-3 py-2 border theme-border leading-relaxed">
+                線上請假須於<strong>開課前 1.5 小時</strong>完成；不足 1.5 小時請來電分校櫃檯辦理。
               </div>
               <div id="sp-leave-warning" class="hidden p-3 rounded-xl bg-[#C87D55]/15 border border-[#C87D55]/40 text-xs text-[#9C4D25] font-medium"></div>
               <div id="sp-upcoming-classes-list" class="space-y-2"></div>
@@ -2665,10 +2659,13 @@
       }
       const { endDate: nextTermEndDate } = calculateEndDate(nextTermStart);
 
-      document.getElementById('sp-remaining-summary').textContent = `本期尚餘 ${remainingCount} 堂課（${slot ? `${slot.day} ${slot.time} ${slot.name}` : st.courseName}），可直接預先選擇日期請假。`;
-      document.getElementById('sp-makeup-deadline-text').textContent = st.renewNextTerm
-        ? `已續報名下期：補課期限延至下期結束前（${nextTermEndDate}）`
-        : `未續報下期：須於當期結束前完成補課（${currentEndDate}）`;
+      document.getElementById('sp-remaining-summary').innerHTML = `
+        <div class="leading-relaxed">本期尚餘 ${remainingCount} 堂課（${slot ? `${slot.day} ${slot.time} ${slot.name}` : st.courseName}）</div>
+        <div class="leading-relaxed">可直接預先選擇日期請假</div>
+      `;
+      document.getElementById('sp-makeup-deadline-text').innerHTML = st.renewNextTerm
+        ? `<div class="leading-relaxed">已續報名下期：補課期限延至下期結束前</div><div class="leading-relaxed">補課有效期限：${nextTermEndDate}</div>`
+        : `<div class="leading-relaxed">未續報下期：須於當期結束前完成補課</div><div class="leading-relaxed">補課有效期限：${currentEndDate}</div>`;
       document.getElementById('sp-toggle-renew-btn').textContent = st.renewNextTerm ? '已續報下期（點擊改為不續報）' : '未續報下期（點擊改為續報）';
 
       // Build upcoming scheduled class dates skipping holidays
@@ -2697,35 +2694,68 @@
         guard++;
       }
 
+      const leaveBranchInfo = BRANCHES[st.branch] || BRANCHES.huwei;
+      const ruleNoteEl = document.getElementById('sp-leave-rule-note');
+      if (ruleNoteEl) {
+        ruleNoteEl.innerHTML = `線上請假須於<strong>開課前 1.5 小時</strong>完成；不足 1.5 小時禁止線上請假，請來電 <strong>${leaveBranchInfo.name}</strong>（<a href="tel:${leaveBranchInfo.phone}" class="underline font-bold text-[#9C4D25]">${leaveBranchInfo.phone}</a>）由行政或老闆為您登記。`;
+      }
+
+      const getHoursUntilClass = (dateStr, timeRange) => {
+        const startTime = (timeRange || '18:00').split('-')[0].trim();
+        const [hh, mm] = startTime.split(':').map(n => parseInt(n, 10) || 0);
+        const dt = new Date(`${dateStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`);
+        return (dt.getTime() - Date.now()) / 3600000;
+      };
+
+      const warnEl = document.getElementById('sp-leave-warning');
+      const hasBlockedToday = upcomingList.some(item => !item.isLeft && state.role === 'student' && getHoursUntilClass(item.date, slot ? slot.time : '18:00') < 1.5);
+      if (hasBlockedToday) {
+        warnEl.innerHTML = `今日課程距離上課已不足 1.5 小時，禁止線上請假！請直接來電 <strong>${leaveBranchInfo.name}</strong>（<a href="tel:${leaveBranchInfo.phone}" class="underline font-bold">${leaveBranchInfo.phone}</a>）請假。`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
       const upContainer = document.getElementById('sp-upcoming-classes-list');
       if (upcomingList.length === 0) {
         upContainer.innerHTML = `<div class="p-4 rounded-2xl bg-[#FAF7F2] border theme-border text-xs text-[#5A635C] text-center">本期 8 堂課已全部完成！</div>`;
       } else {
-        upContainer.innerHTML = upcomingList.map(item => `
-          <div class="p-3 rounded-2xl bg-[#FAF7F2] border theme-border flex items-center justify-between gap-3">
-            <div>
-              <div class="text-sm font-bold text-[#242B26]">第 ${item.index} 堂｜${item.date}（${slot ? slot.day : ''}）${item.isToday ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-[#C87D55] text-white">今日</span>' : ''}</div>
-              <div class="text-xs text-[#5A635C]">${slot ? `${slot.time} ・ ${slot.name}` : st.courseName}</div>
+        upContainer.innerHTML = upcomingList.map(item => {
+          const hoursLeft = getHoursUntilClass(item.date, slot ? slot.time : '18:00');
+          const isBlocked = state.role === 'student' && hoursLeft < 1.5;
+          return `
+            <div class="p-3 rounded-2xl bg-[#FAF7F2] border theme-border flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-[#242B26]">第 ${item.index} 堂｜${item.date}（${slot ? slot.day : ''}）${item.isToday ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-[#C87D55] text-white">今日</span>' : ''}</div>
+                <div class="text-xs text-[#5A635C]">${slot ? `${slot.time} ・ ${slot.name}` : st.courseName}</div>
+              </div>
+              ${item.isLeft
+                ? `<span class="px-3 py-1.5 rounded-xl bg-black/10 text-[#5A635C] text-xs font-semibold shrink-0">已預先請假</span>`
+                : isBlocked
+                  ? `<button type="button" data-blocked-date="${item.date}" class="sp-blocked-leave-btn px-3 py-1.5 rounded-xl bg-[#C87D55]/15 border border-[#C87D55]/40 text-[#9C4D25] text-xs font-semibold shrink-0">請電話請假</button>`
+                  : `<button type="button" data-preleave-date="${item.date}" class="sp-preleave-btn px-3.5 py-1.5 rounded-xl bg-[#C87D55] hover:bg-[#B06944] text-white text-xs font-semibold shrink-0">預先請假 (+1 補課)</button>`
+              }
             </div>
-            ${item.isLeft
-              ? `<span class="px-3 py-1.5 rounded-xl bg-black/10 text-[#5A635C] text-xs font-semibold shrink-0">已預先請假</span>`
-              : `<button type="button" data-preleave-date="${item.date}" data-is-today="${item.isToday ? '1' : '0'}" class="sp-preleave-btn px-3.5 py-1.5 rounded-xl bg-[#C87D55] hover:bg-[#B06944] text-white text-xs font-semibold shrink-0">預先請假 (+1 補課)</button>`
-            }
-          </div>
-        `).join('');
+          `;
+        }).join('');
+
+        upContainer.querySelectorAll('.sp-blocked-leave-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            warnEl.innerHTML = `距離上課不足 1.5 小時，禁止線上請假！請來電 <strong>${leaveBranchInfo.name}</strong>（<a href="tel:${leaveBranchInfo.phone}" class="underline font-bold">${leaveBranchInfo.phone}</a>）辦理請假，由行政或老闆為您登記。`;
+            warnEl.classList.remove('hidden');
+            showToast(`不足 1.5 小時，請來電 ${leaveBranchInfo.phone} 請假`, 'warn');
+          });
+        });
 
         upContainer.querySelectorAll('.sp-preleave-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const ds = btn.getAttribute('data-preleave-date');
-            const isToday = btn.getAttribute('data-is-today') === '1';
-            const warnEl = document.getElementById('sp-leave-warning');
-            if (isToday) {
-              const hoursBefore = Number(document.getElementById('sp-hours-before').value);
-              if (hoursBefore < 1.5) {
-                const phone = BRANCHES[st.branch].phone;
-                warnEl.textContent = `今日課程距離上課不足 1.5 小時，無法線上請假！請來電 ${BRANCHES[st.branch].name} 櫃檯（${phone}）辦理請假。`;
+            if (state.role === 'student') {
+              const hoursLeft = getHoursUntilClass(ds, slot ? slot.time : '18:00');
+              if (hoursLeft < 1.5) {
+                warnEl.innerHTML = `距離上課不足 1.5 小時，禁止線上請假！請來電 <strong>${leaveBranchInfo.name}</strong>（<a href="tel:${leaveBranchInfo.phone}" class="underline font-bold">${leaveBranchInfo.phone}</a>）辦理請假，由行政或老闆為您登記。`;
                 warnEl.classList.remove('hidden');
-                showToast('不足 1.5 小時，請來電請假', 'warn');
+                showToast(`不足 1.5 小時，請來電 ${leaveBranchInfo.phone} 請假`, 'warn');
                 return;
               }
             }
