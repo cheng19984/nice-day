@@ -47,6 +47,27 @@
     .theme-accent-text {
       color: var(--accent-dark);
     }
+    .holiday-surface {
+      background-color: #D6D6D6 !important;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #DBDBDB,
+        #DBDBDB 6px,
+        #CECECE 6px,
+        #CECECE 12px
+      ) !important;
+      border-color: #8A8A8A !important;
+      color: #262626 !important;
+    }
+    .holiday-header {
+      background-color: #6B6B6B !important;
+      color: #FFFFFF !important;
+      border-color: #8A8A8A !important;
+    }
+    .holiday-badge {
+      background-color: #525252 !important;
+      color: #FFFFFF !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-black/10">
@@ -106,7 +127,7 @@
 
         <!-- Branch Switcher in Sidebar -->
         <div class="p-3 border-b theme-border space-y-1.5">
-          <div class="text-[11px] font-semibold text-[#5A635C] px-1">分校切換</div>
+          <div id="branch-switcher-label" class="text-[11px] font-semibold text-[#5A635C] px-1">分校切換</div>
           <div id="branch-switcher-grid" class="grid grid-cols-2 gap-1 bg-[#FAF7F2] p-1 rounded-xl border theme-border">
             <button type="button" data-branch="huwei" class="branch-btn py-1.5 rounded-lg text-[11px] font-bold transition-colors">
               虎尾
@@ -200,7 +221,7 @@
 
         <div class="flex items-center gap-2 shrink-0">
           <button id="header-logout-btn" type="button" class="md:hidden px-2.5 py-1.5 rounded-xl bg-[#FAF7F2] border theme-border text-xs font-semibold text-[#9C4D25] hover:bg-[#C87D55]/15">登出</button>
-          <button id="sync-now-btn" type="button" title="從 Supabase 同步" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-white border theme-border text-xs font-medium text-[#5A635C] hover:bg-black/5 items-center gap-1.5">
+          <button id="sync-now-btn" type="button" title="從 Supabase 同步最新資料" class="inline-flex px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border theme-border text-[11px] sm:text-xs font-medium text-[#5A635C] hover:bg-black/5 items-center gap-1.5">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-[#4A6B53]"></span>
             <span id="sync-status-text">Supabase</span>
           </button>
@@ -335,7 +356,7 @@
                   <i data-lucide="calendar-off" class="w-5 h-5 text-[#C87D55]"></i>
                   <span>新增假日與國定假日連動設定（8 堂課遇假日自動往後跳）</span>
                 </h3>
-                <p class="text-xs text-[#5A635C] mt-0.5">系統已自動連動台灣國定假日，遇假日課程將覆蓋淺灰色並自動順延學員 8 堂截止日。</p>
+                <p class="text-xs text-[#5A635C] mt-0.5">系統已自動連動各年度台灣國定假日，遇假日課程將覆蓋灰底斜紋並自動順延學員 8 堂截止日。</p>
               </div>
             </div>
 
@@ -370,7 +391,7 @@
                     <i data-lucide="info" class="w-4 h-4 text-[#C87D55]"></i>
                     <span id="hol-month-notes-title">2026 年 12 月放假說明</span>
                   </div>
-                  <span class="text-[11px] text-[#5A635C]"><span class="inline-block w-2.5 h-2.5 rounded bg-[#E5E7EB] border border-[#D1D5DB] align-middle mr-1"></span>淺灰＝停課順延</span>
+                  <span class="text-[11px] text-[#5A635C]"><span class="inline-block w-3 h-3 rounded holiday-surface border align-middle mr-1"></span>灰底斜紋＝停課順延</span>
                 </div>
                 <div id="hol-month-notes" class="space-y-2 text-xs text-[#5A635C]"></div>
               </div>
@@ -478,8 +499,8 @@
                 </div>
 
                 <div class="space-y-1.5">
-                  <label for="calc-discount-select" class="block text-sm font-medium text-[#242B26]">套用優惠方案</label>
-                  <select id="calc-discount-select" class="w-full rounded-xl border theme-border bg-[#FAF7F2] px-4 py-2.5 text-sm font-medium text-[#242B26] focus:outline-none"></select>
+                  <label class="block text-sm font-medium text-[#242B26]">套用優惠方案（可複選累加折扣）</label>
+                  <div id="calc-discount-list" class="flex flex-wrap gap-2 p-2.5 rounded-xl border theme-border bg-[#FAF7F2]"></div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -826,8 +847,8 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="new-student-discount" class="block text-sm font-medium text-[#242B26] mb-1">優惠折扣（老闆自訂）</label>
-            <select id="new-student-discount" class="w-full rounded-xl border theme-border px-3 py-2 text-sm focus:outline-none"></select>
+            <label class="block text-sm font-medium text-[#242B26] mb-1">優惠折扣（可複選累加）</label>
+            <div id="new-student-discount-list" class="flex flex-wrap gap-1.5 p-2 rounded-xl border theme-border bg-[#FAF7F2]"></div>
           </div>
           <div>
             <label for="new-student-renew" class="block text-sm font-medium text-[#242B26] mb-1">續報下一期（補課延長）</label>
@@ -912,8 +933,8 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="edit-student-discount" class="block text-sm font-medium text-[#242B26] mb-1">優惠折扣（老闆自訂）</label>
-            <select id="edit-student-discount" class="w-full rounded-xl border theme-border px-3 py-2 text-sm focus:outline-none"></select>
+            <label class="block text-sm font-medium text-[#242B26] mb-1">優惠折扣（可複選累加）</label>
+            <div id="edit-student-discount-list" class="flex flex-wrap gap-1.5 p-2 rounded-xl border theme-border bg-[#FAF7F2]"></div>
           </div>
           <div>
             <label for="edit-student-renew" class="block text-sm font-medium text-[#242B26] mb-1">續報下一期（補課延長）</label>
@@ -1038,19 +1059,81 @@
   </div>
 
   <script>
-    const NATIONAL_HOLIDAYS = [
-      { date: '2026-12-25', name: '行憲紀念日 (國定假日)' },
-      { date: '2027-01-01', name: '元旦 (國定假日)' },
-      { date: '2027-02-06', name: '農曆春節 (國定假日)' },
-      { date: '2027-02-08', name: '農曆春節 (國定假日)' },
-      { date: '2027-02-28', name: '和平紀念日 (國定假日)' },
-      { date: '2027-04-04', name: '兒童節 (國定假日)' },
-      { date: '2027-04-05', name: '清明節 (國定假日)' },
-      { date: '2027-05-01', name: '勞動節 (國定假日)' },
-      { date: '2027-06-09', name: '端午節 (國定假日)' },
-      { date: '2027-09-15', name: '中秋節 (國定假日)' },
-      { date: '2027-10-10', name: '國慶日 (國定假日)' }
-    ];
+    const _generatedHolidayYears = new Set();
+    function getTaiwanNationalHolidaysForYear(year) {
+      const y = Number(year);
+      if (!y || y < 2000 || y > 2099) return [];
+      const pad = n => String(n).padStart(2, '0');
+      const list = [
+        { date: `${y}-01-01`, name: '元旦 (國定假日)' },
+        { date: `${y}-02-28`, name: '和平紀念日 (國定假日)' },
+        { date: `${y}-04-04`, name: '兒童節 (國定假日)' },
+        { date: `${y}-05-01`, name: '勞動節 (國定假日)' },
+        { date: `${y}-10-10`, name: '國慶日 (國定假日)' },
+        { date: `${y}-12-25`, name: '行憲紀念日 (國定假日)' }
+      ];
+      if (y >= 2025) {
+        list.push({ date: `${y}-09-28`, name: '教師節 (國定假日)' });
+        list.push({ date: `${y}-10-25`, name: '臺灣光復節 (國定假日)' });
+      }
+      // Astronomical Qingming (April 4 or 5)
+      const qDay = Math.floor((y % 100) * 0.2422 + 4.81) - Math.floor((y % 100) / 4);
+      const qDate = `${y}-04-${pad(qDay)}`;
+      if (!list.some(h => h.date === qDate)) {
+        list.push({ date: qDate, name: '清明節 (國定假日)' });
+      } else {
+        const idx = list.findIndex(h => h.date === qDate);
+        if (idx >= 0) list[idx].name = '兒童節 / 清明節 (國定假日)';
+      }
+      // Lunar holidays via built-in Chinese calendar
+      try {
+        const fmt = new Intl.DateTimeFormat('en-u-ca-chinese', { year: 'numeric', month: 'numeric', day: 'numeric' });
+        for (let m = 0; m < 12; m++) {
+          const daysInM = new Date(y, m + 1, 0).getDate();
+          for (let d = 1; d <= daysInM; d++) {
+            const dt = new Date(y, m, d, 12, 0, 0);
+            const parts = fmt.formatToParts(dt);
+            const mStr = parts.find(p => p.type === 'month')?.value || '';
+            const lm = parseInt(mStr, 10);
+            const ld = parseInt(parts.find(p => p.type === 'day')?.value || '0', 10);
+            const isLeap = mStr.includes('bis');
+            if (isLeap) continue;
+            if (lm === 1 && ld === 1) {
+              const cny = new Date(y, m, d, 12, 0, 0);
+              const addOffset = (offset, label) => {
+                const t = new Date(cny);
+                t.setDate(t.getDate() + offset);
+                if (t.getFullYear() === y) {
+                  list.push({ date: `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`, name: label });
+                }
+              };
+              if (y >= 2025) addOffset(-2, '小年夜 (國定假日)');
+              addOffset(-1, '除夕 (國定假日)');
+              addOffset(0, '農曆春節初一 (國定假日)');
+              addOffset(1, '農曆春節初二 (國定假日)');
+              addOffset(2, '農曆春節初三 (國定假日)');
+            } else if (lm === 5 && ld === 5) {
+              list.push({ date: `${y}-${pad(m + 1)}-${pad(d)}`, name: '端午節 (國定假日)' });
+            } else if (lm === 8 && ld === 15) {
+              list.push({ date: `${y}-${pad(m + 1)}-${pad(d)}`, name: '中秋節 (國定假日)' });
+            }
+          }
+        }
+      } catch (e) {}
+      return list;
+    }
+
+    function ensureNationalHolidaysForYear(year) {
+      const y = Number(year);
+      if (!y || _generatedHolidayYears.has(y)) return;
+      _generatedHolidayYears.add(y);
+      const nhList = getTaiwanNationalHolidaysForYear(y);
+      nhList.forEach(nh => {
+        if (!state.holidays.some(h => h.date === nh.date)) {
+          state.holidays.push({ ...nh });
+        }
+      });
+    }
 
     const BRANCHES = {
       all: {
@@ -1310,10 +1393,15 @@
       document.getElementById('payment-history-modal').classList.remove('hidden');
     }
 
-    function calculateEndDate(startDateStr) {
+    function calculateEndDate(startDateStr, pausedDays = 0) {
       if (!startDateStr) return { endDate: '-', skipped: 0 };
+      const startY = Number(startDateStr.slice(0, 4)) || new Date().getFullYear();
+      ensureNationalHolidaysForYear(startY);
+      ensureNationalHolidaysForYear(startY + 1);
       const holidaySet = new Set(state.holidays.map(h => h.date));
       const cur = new Date(startDateStr + 'T00:00:00');
+      const pausedWeeks = pausedDays > 0 ? Math.ceil(pausedDays / 7) : 0;
+      if (pausedWeeks > 0) cur.setDate(cur.getDate() + pausedWeeks * 7);
       let validClasses = 0;
       let skipped = 0;
       let guard = 0;
@@ -1322,7 +1410,7 @@
         if (holidaySet.has(ds)) skipped++;
         else {
           validClasses++;
-          if (validClasses === 8) return { endDate: ds, skipped };
+          if (validClasses === 8) return { endDate: ds, skipped: skipped + pausedWeeks, pausedWeeks };
         }
         cur.setDate(cur.getDate() + 7);
         guard++;
@@ -1434,11 +1522,19 @@
       document.getElementById('banner-title').textContent = b.bannerTitle;
       document.getElementById('banner-meta').textContent = b.meta;
 
+      const isSingleBranchLocked = state.role === 'student' || state.role === 'admin_xiluo' || state.role === 'admin_huwei';
+      const swGrid = document.getElementById('branch-switcher-grid');
+      const swLabel = document.getElementById('branch-switcher-label');
+      if (swGrid) {
+        swGrid.classList.toggle('hidden', state.role === 'student');
+        swGrid.style.display = state.role === 'student' ? 'none' : '';
+      }
+      if (swLabel) swLabel.textContent = isSingleBranchLocked ? '所屬分校' : '分校切換';
+
       document.querySelectorAll('.branch-btn').forEach(btn => {
         const bKey = btn.getAttribute('data-branch');
         const active = bKey === state.branch;
-        // Lock branch buttons if branch admin
-        const isLockedOther = (state.role === 'admin_xiluo' && bKey !== 'xiluo') || (state.role === 'admin_huwei' && bKey !== 'huwei');
+        const isLockedOther = (state.role === 'admin_xiluo' && bKey !== 'xiluo') || (state.role === 'admin_huwei' && bKey !== 'huwei') || (state.role === 'student' && bKey !== state.branch);
         btn.classList.toggle('hidden', isLockedOther);
         btn.className = (isLockedOther ? 'hidden ' : '') + (active
           ? 'branch-btn py-1.5 rounded-lg text-[11px] font-bold theme-btn-primary transition-colors'
@@ -1465,6 +1561,10 @@
       const role = state.role;
       if (role === 'admin_xiluo') state.branch = 'xiluo';
       if (role === 'admin_huwei') state.branch = 'huwei';
+      if (role === 'student') {
+        const activeSt = state.students.find(s => s.id === state.activeStudentId);
+        if (activeSt) state.branch = activeSt.branch;
+      }
 
       const roleLabels = {
         boss: '老闆（全部分校）',
@@ -1706,10 +1806,11 @@
       }
 
       list.innerHTML = filtered.map(st => {
-        const isLoyal = st.term >= 4;
+        const effectiveLoyalty = st.loyaltyCount || st.term;
+        const isLoyal = effectiveLoyalty >= 4 && getStudentDiscountIds(st).includes('d_old');
         const isActive = st.status === 'active';
         const isPaused = st.status === 'paused';
-        const { endDate, skipped } = calculateEndDate(st.startDate);
+        const { endDate, skipped } = calculateEndDate(st.startDate, st.pausedDays || 0);
         const statusBadgeClass = isActive
           ? 'theme-soft-bg theme-accent-text'
           : (isPaused ? 'bg-[#FCE2B8] text-[#8A5A19]' : 'bg-black/10 text-[#5A635C]');
@@ -1753,10 +1854,10 @@
                   ${isPaused
                     ? `<span class="font-bold text-[#8A5A19]">暫停計費</span>`
                     : `<span class="font-bold theme-accent-text">NT$ ${st.tuition.toLocaleString()}</span>
-                       ${(() => {
-                         const disc = state.discounts.find(d => d.id === st.discountId);
+                       ${getStudentDiscountIds(st).map(did => {
+                         const disc = state.discounts.find(d => d.id === did);
                          return disc && disc.rate < 1 ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#FCE2B8] text-[#8A5A19]">${disc.name}</span>` : '';
-                       })()}
+                       }).join('')}
                        <button type="button" data-toggle-paid="${st.id}" class="toggle-paid-btn text-[11px] font-semibold px-2 py-0.5 rounded-full border ${st.paid ? 'bg-[#4A6B53]/10 text-[#3A5642] border-[#4A6B53]/30' : 'bg-[#C87D55]/15 text-[#C87D55] border-[#C87D55]/40'}">${st.paid ? '已繳費' : '未繳費'}</button>
                        ${(() => {
                          const lastPay = Array.isArray(st.paymentHistory) ? [...st.paymentHistory].filter(p => p.paidAt && !String(p.paidAt).startsWith('待繳費') && !String(p.paidAt).startsWith('歷史')).sort((a, b) => b.term - a.term)[0] : null;
@@ -1797,7 +1898,7 @@
           document.getElementById('edit-student-term').value = String(st.term >= 5 ? 5 : st.term);
           document.getElementById('edit-student-start').value = st.startDate;
           document.getElementById('edit-student-paid').value = st.paid ? 'paid' : 'unpaid';
-          document.getElementById('edit-student-discount').value = st.discountId || (st.term >= 4 ? 'd_old' : 'd_none');
+          setCheckedDiscounts('edit-student-discount-list', getStudentDiscountIds(st));
           document.getElementById('edit-student-renew').value = st.renewNextTerm ? 'yes' : 'no';
           document.getElementById('edit-student-dup-warn').classList.add('hidden');
           document.getElementById('edit-student-modal').classList.remove('hidden');
@@ -1860,12 +1961,27 @@
         btn.addEventListener('click', () => {
           const st = state.students.find(s => s.id === btn.getAttribute('data-toggle-status'));
           if (!st) return;
-          st.status = st.status === 'active' ? 'inactive' : 'active';
+          const wasInactive = st.status === 'inactive';
+          st.status = wasInactive ? 'active' : 'inactive';
+          if (wasInactive) {
+            st.term = 1;
+            st.completed = 0;
+            st.paid = false;
+            st.preLeaves = [];
+            st.pendingMakeup = 0;
+            st.startDate = formatDateStr(new Date());
+            st.discountIds = getStudentDiscountIds(st).filter(id => id !== 'd_old');
+            st.discountId = st.discountIds[0] || 'd_none';
+            const { rate } = calcCombinedDiscountRate(st.discountIds);
+            st.tuition = Math.round(st.pricePerClass * 8 * rate);
+          }
           saveCloudState();
           populateStudentPresetSelect();
           renderStudents();
           renderAttendance();
-          showToast(`${st.name} 已變更為「${st.status === 'active' ? '在籍' : '離籍'}」`);
+          showToast(wasInactive
+            ? `${st.name} 已恢復在籍（離籍後重新報班，期數重計為第 1 期，滿 4 期 9 折重新累計）`
+            : `${st.name} 已變更為「離籍」`);
         });
       });
 
@@ -1873,12 +1989,28 @@
         btn.addEventListener('click', () => {
           const st = state.students.find(s => s.id === btn.getAttribute('data-toggle-pause'));
           if (!st) return;
-          st.status = st.status === 'paused' ? 'active' : 'paused';
+          const wasPaused = st.status === 'paused';
+          st.status = wasPaused ? 'active' : 'paused';
+          if (!wasPaused) {
+            st.pausedAt = formatDateStr(new Date());
+          } else {
+            const pausedStart = st.pausedAt ? new Date(st.pausedAt + 'T00:00:00') : new Date();
+            const diffDays = Math.max(7, Math.round((new Date() - pausedStart) / 86400000));
+            st.pausedDays = (st.pausedDays || 0) + diffDays;
+            delete st.pausedAt;
+            // 暫停回來只能延長當期課程上完時間，累計4期9折優惠重新計算
+            st.loyaltyCount = 1;
+            st.loyaltyReset = true;
+            st.discountIds = getStudentDiscountIds(st).filter(id => id !== 'd_old');
+            st.discountId = st.discountIds[0] || 'd_none';
+          }
           saveCloudState();
           populateStudentPresetSelect();
           renderStudents();
           renderAttendance();
-          showToast(st.status === 'paused' ? `${st.name} 已暫停（停止計算學費與課堂）` : `${st.name} 已恢復在籍計費與計課`);
+          showToast(wasPaused
+            ? `${st.name} 已恢復上課（已延長當期課程截止時間，滿 4 期 9 折優惠重新計算）`
+            : `${st.name} 已暫停（當期剩餘堂數保留，恢復後延長完課時間、4期9折將重算）`);
         });
       });
     }
@@ -1918,10 +2050,10 @@
         const holidayName = holidayMap.get(colDateStr);
 
         return `
-          <div class="rounded-2xl border ${holidayName ? 'bg-[#E5E7EB] border-[#D1D5DB]' : (isToday ? 'bg-white border-[#C87D55] ring-1 ring-[#C87D55]/30' : 'bg-white theme-border')} flex flex-col overflow-hidden">
-            <div class="${holidayName ? 'bg-[#D1D5DB]/70 text-[#4B5563]' : 'theme-soft-bg theme-accent-text'} border-b theme-border px-3 py-2.5 text-center font-bold text-sm">
+          <div class="rounded-2xl border ${holidayName ? 'holiday-surface' : (isToday ? 'bg-white border-[#C87D55] ring-1 ring-[#C87D55]/30' : 'bg-white theme-border')} flex flex-col overflow-hidden">
+            <div class="${holidayName ? 'holiday-header' : 'theme-soft-bg theme-accent-text'} border-b theme-border px-3 py-2.5 text-center font-bold text-sm">
               ${day}${isToday ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#C87D55] text-white ml-1">今日</span>' : ''}
-              ${holidayName ? `<div class="text-[10px] font-semibold text-[#4B5563] mt-0.5">休｜${holidayName}</div>` : ''}
+              ${holidayName ? `<div class="text-[10px] font-semibold text-white/95 mt-0.5">休｜${holidayName}</div>` : ''}
             </div>
             <div class="p-2.5 space-y-2.5 flex-1">
               ${daySlots.length === 0
@@ -2028,6 +2160,7 @@
     function renderMonthCalendar() {
       const y = state.calYear;
       const m = state.calMonth;
+      ensureNationalHolidaysForYear(y);
       document.getElementById('month-calendar-title').textContent = `${y} 年 ${m + 1} 月`;
 
       const firstDay = new Date(y, m, 1);
@@ -2051,13 +2184,13 @@
         const isToday = dateStr === todayStr;
 
         cells.push(`
-          <div class="min-h-[82px] rounded-xl p-1.5 border ${holidayName ? 'bg-[#E5E7EB] border-[#D1D5DB] text-[#4B5563]' : (isToday ? 'bg-white border-[#4A6B53] ring-1 ring-[#4A6B53]' : 'bg-[#FAF7F2] border-[#E8E1D5]')} flex flex-col gap-1">
+          <div class="min-h-[82px] rounded-xl p-1.5 border ${holidayName ? 'holiday-surface' : (isToday ? 'bg-white border-[#4A6B53] ring-1 ring-[#4A6B53]' : 'bg-[#FAF7F2] border-[#E8E1D5]')} flex flex-col gap-1">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold ${holidayName ? 'text-[#4B5563]' : (isToday ? 'text-[#4A6B53]' : 'text-[#242B26]')}">${d}</span>
+              <span class="font-bold ${holidayName ? 'text-[#262626]' : (isToday ? 'text-[#4A6B53]' : 'text-[#242B26]')}">${d}</span>
               ${isToday ? '<span class="text-[9px] px-1 rounded bg-[#4A6B53] text-white">今</span>' : ''}
             </div>
             ${holidayName
-              ? `<div class="text-[10px] font-bold text-[#4B5563] leading-tight">休｜${holidayName}</div>`
+              ? `<div class="text-[10px] font-bold px-1.5 py-0.5 rounded holiday-badge leading-tight">休｜${holidayName}</div>`
               : [...daySlots].sort((a, b) => a.time.localeCompare(b.time)).map(sl => {
                   const badgeCol = COLOR_STYLES[sl.color] || 'bg-white border-[#E8E1D5] text-[#242B26]';
                   return `
@@ -2082,6 +2215,7 @@
 
       const y = state.calYear;
       const m = state.calMonth;
+      ensureNationalHolidaysForYear(y);
       titleEl.textContent = `${y} 年 ${m + 1} 月`;
 
       const firstDay = new Date(y, m, 1);
@@ -2101,7 +2235,7 @@
         const isToday = dateStr === todayStr;
         if (hName) monthHolidays.push({ date: dateStr, name: hName });
         cells.push(`
-          <div title="${hName || dateStr}" class="h-8 rounded-lg flex flex-col items-center justify-center text-[11px] border ${hName ? 'bg-[#E5E7EB] border-[#D1D5DB] text-[#4B5563] font-bold' : (isToday ? 'bg-white border-[#4A6B53] text-[#4A6B53] font-bold' : 'bg-white border-[#E8E1D5] text-[#242B26]')}">
+          <div title="${hName || dateStr}" class="h-8 rounded-lg flex flex-col items-center justify-center text-[11px] border ${hName ? 'holiday-surface font-bold' : (isToday ? 'bg-white border-[#4A6B53] text-[#4A6B53] font-bold' : 'bg-white border-[#E8E1D5] text-[#242B26]')}">
             <span>${d}</span>
           </div>
         `);
@@ -2116,9 +2250,9 @@
             <div class="p-2.5 rounded-xl bg-white border theme-border space-y-0.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-[#242B26]">${h.date}</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#E5E7EB] text-[#4B5563] text-[10px] font-semibold">${h.name}</span>
+                <span class="px-2 py-0.5 rounded-full holiday-badge text-[10px] font-semibold">${h.name}</span>
               </div>
-              <div class="text-[11px] text-[#5A635C]">當日課程覆蓋淺灰色停課，學員 8 堂截止日自動往後順延 1 週。</div>
+              <div class="text-[11px] text-[#5A635C]">當日課程覆蓋灰底斜紋停課，學員 8 堂截止日自動往後順延 1 週。</div>
             </div>
           `).join('');
     }
@@ -2354,34 +2488,70 @@
       }
     }
 
-    function renderDiscounts() {
-      const minRate = Math.min(...state.discounts.map(d => d.rate));
-      const formatDiscOpt = (d) => {
-        const rateTxt = d.rate === 1 ? '原價' : Math.round(d.rate * 100) + '折';
-        const bestTag = (minRate < 1 && d.rate === minRate) ? ' ⭐ 最優惠' : '';
-        return `<option value="${d.id}">${d.name}（${rateTxt}）${bestTag}</option>`;
-      };
-      const sel = document.getElementById('calc-discount-select');
-      const prev = sel.value;
-      sel.innerHTML = state.discounts.map(formatDiscOpt).join('');
-      if (prev && state.discounts.some(d => d.id === prev)) sel.value = prev;
-      ['new-student-discount', 'edit-student-discount'].forEach(elId => {
-        const dEl = document.getElementById(elId);
-        if (!dEl) return;
-        const cur = dEl.value;
-        dEl.innerHTML = state.discounts.map(formatDiscOpt).join('');
-        if (cur && state.discounts.some(d => d.id === cur)) dEl.value = cur;
-      });
+    function getStudentDiscountIds(st) {
+      if (!st) return [];
+      if (Array.isArray(st.discountIds)) return st.discountIds.filter(id => id && id !== 'd_none');
+      if (st.discountId && st.discountId !== 'd_none') return [st.discountId];
+      return st.term >= 4 ? ['d_old'] : [];
+    }
 
-      const tags = document.getElementById('discount-tags-list');
-      tags.innerHTML = state.discounts.map(d => {
-        const isBest = minRate < 1 && d.rate === minRate;
+    function calcCombinedDiscountRate(ids) {
+      const validIds = (ids || []).filter(id => id && id !== 'd_none');
+      const applied = validIds.map(id => state.discounts.find(d => d.id === id)).filter(d => d && d.rate < 1);
+      const rate = applied.reduce((acc, d) => acc * d.rate, 1);
+      return { rate, applied };
+    }
+
+    function getCheckedDiscounts(containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return [];
+      return Array.from(el.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+    }
+
+    function setCheckedDiscounts(containerId, ids) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const idSet = new Set(ids || []);
+      el.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = idSet.has(cb.value);
+      });
+    }
+
+    function renderDiscountCheckboxes(containerId, selectedIds, onChangeFn = null) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const activeDiscounts = state.discounts.filter(d => d.id !== 'd_none' && d.rate < 1);
+      const idSet = new Set(selectedIds || []);
+      if (activeDiscounts.length === 0) {
+        el.innerHTML = `<span class="text-xs text-[#5A635C]">目前無可用折扣</span>`;
+        return;
+      }
+      el.innerHTML = activeDiscounts.map(d => {
+        const rateTxt = Math.round(d.rate * 100) + '折';
         return `
-          <span class="px-3 py-1 rounded-full ${isBest ? 'bg-[#FCE2B8] border-[#F0CD95] text-[#8A5A19] font-bold' : 'bg-[#FAF7F2] theme-border text-[#242B26] font-medium'} border text-xs">
-            ${d.name} (${d.rate === 1 ? '原價' : Math.round(d.rate * 100) + '折'})${isBest ? ' ⭐ 最優惠' : ''}
-          </span>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border theme-border text-xs font-medium text-[#242B26] cursor-pointer hover:bg-black/5 select-none">
+            <input type="checkbox" value="${d.id}" ${idSet.has(d.id) ? 'checked' : ''} class="rounded accent-[#B48A8A]" />
+            <span>${d.name}（${rateTxt}）</span>
+          </label>
         `;
       }).join('');
+      if (onChangeFn) {
+        el.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', onChangeFn));
+      }
+    }
+
+    function renderDiscounts() {
+      const prevCalc = getCheckedDiscounts('calc-discount-list');
+      renderDiscountCheckboxes('calc-discount-list', prevCalc, updateTuitionCalculator);
+      renderDiscountCheckboxes('new-student-discount-list', getCheckedDiscounts('new-student-discount-list'));
+      renderDiscountCheckboxes('edit-student-discount-list', getCheckedDiscounts('edit-student-discount-list'));
+
+      const tags = document.getElementById('discount-tags-list');
+      tags.innerHTML = state.discounts.filter(d => d.id !== 'd_none').map(d => `
+        <span class="px-3 py-1 rounded-full bg-[#FAF7F2] theme-border text-[#242B26] font-medium border text-xs">
+          ${d.name} (${d.rate === 1 ? '原價' : Math.round(d.rate * 100) + '折'})
+        </span>
+      `).join('');
     }
 
     function populateStudentPresetSelect() {
@@ -2399,8 +2569,7 @@
       if (!st) return;
       document.getElementById('calc-course').value = st.courseName;
       state.selectedTerm = st.term >= 4 ? 4 : st.term;
-      document.getElementById('calc-discount-select').value = st.term >= 4 ? 'd_old' : 'd_none';
-      document.getElementById('calc-discount-select').value = st.discountId || (st.term >= 4 ? 'd_old' : 'd_none');
+      setCheckedDiscounts('calc-discount-list', getStudentDiscountIds(st));
       document.getElementById('calc-payment-status').value = st.paid ? 'paid' : 'unpaid';
       const calcRenewEl = document.getElementById('calc-renew-select');
       if (calcRenewEl) calcRenewEl.value = st.renewNextTerm ? 'yes' : 'no';
@@ -2415,8 +2584,9 @@
       const price = opt ? Number(opt.getAttribute('data-price')) : 300;
       const originalTotal = price * 8;
 
-      const discountObj = state.discounts.find(d => d.id === document.getElementById('calc-discount-select').value) || state.discounts[0];
-      const finalTotal = Math.round(originalTotal * discountObj.rate);
+      const selectedIds = getCheckedDiscounts('calc-discount-list');
+      const { rate, applied } = calcCombinedDiscountRate(selectedIds);
+      const finalTotal = Math.round(originalTotal * rate);
       const discountAmt = originalTotal - finalTotal;
 
       document.querySelectorAll('.term-btn').forEach(btn => {
@@ -2426,7 +2596,7 @@
           : 'term-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold border theme-border bg-[#FAF7F2] text-[#242B26]';
       });
 
-      document.getElementById('tuition-badge').textContent = discountObj.rate < 1 ? `${discountObj.name}` : `第 ${state.selectedTerm} 期・原價`;
+      document.getElementById('tuition-badge').textContent = applied.length > 0 ? applied.map(d => d.name).join(' + ') : `第 ${state.selectedTerm} 期・原價`;
       document.getElementById('tuition-original').textContent = `NT$ ${originalTotal.toLocaleString()}`;
       document.getElementById('tuition-discount').textContent = `- NT$ ${discountAmt.toLocaleString()}`;
       document.getElementById('tuition-final').textContent = `NT$ ${finalTotal.toLocaleString()}`;
@@ -2485,7 +2655,7 @@
       }
 
       const remainingCount = Math.max(0, 8 - st.completed);
-      const { endDate: currentEndDate } = calculateEndDate(st.startDate);
+      const { endDate: currentEndDate } = calculateEndDate(st.startDate, st.pausedDays || 0);
       let nextTermStart = currentEndDate;
       if (currentEndDate && currentEndDate !== '-') {
         const dNext = new Date(currentEndDate + 'T00:00:00');
@@ -2719,11 +2889,14 @@
           if (!(state.staff || []).some(sf => sf.role === 'boss')) {
             state.staff = [{ id: 'sf0', name: '老闆', phone: '0900-000-000', role: 'boss', branch: 'all' }, ...(state.staff || [])];
           }
+          _generatedHolidayYears.clear();
+          const curY = new Date().getFullYear();
+          [curY, curY + 1, curY + 2, curY + 3, state.calYear].forEach(yr => ensureNationalHolidaysForYear(yr));
           renderDiscounts();
           renderHolidays();
           applyBranchTheme();
-          if (state.isAuthenticated && state.sessionPwd) {
-            authenticateByPassword(state.sessionPwd, true);
+          if ((state.isAuthenticated && state.sessionPwd) || state.pendingSessionPwd) {
+            authenticateByPassword(state.sessionPwd || state.pendingSessionPwd, true);
           } else {
             applyRolePermissions();
           }
@@ -2766,10 +2939,25 @@
         if (urlBranch === 'huwei' || urlBranch === 'xiluo') state.branch = urlBranch;
       } catch (e) {}
       if (state.branch !== 'huwei' && state.branch !== 'xiluo') state.branch = 'huwei';
-      applyRolePermissions();
-      switchView('students');
+      try {
+        const savedSessionPwd = sessionStorage.getItem('nice_day_session_pwd');
+        if (savedSessionPwd) {
+          state.pendingSessionPwd = savedSessionPwd;
+          authenticateByPassword(savedSessionPwd, true);
+        }
+      } catch (e) {}
+      if (!state.isAuthenticated) {
+        applyRolePermissions();
+        switchView('students');
+      }
       lucide.createIcons();
       loadFromSupabase();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.isAuthenticated) {
+          loadFromSupabase();
+        }
+      });
 
       // Branch switchers
       document.querySelectorAll('.branch-btn').forEach(btn => {
@@ -2851,11 +3039,13 @@
       // Calculator events
       document.getElementById('calc-student-preset').addEventListener('change', (e) => applyStudentPreset(e.target.value));
       document.getElementById('calc-course').addEventListener('change', updateTuitionCalculator);
-      document.getElementById('calc-discount-select').addEventListener('change', updateTuitionCalculator);
       document.querySelectorAll('.term-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedTerm = Number(btn.getAttribute('data-term'));
-          if (state.selectedTerm >= 4) document.getElementById('calc-discount-select').value = 'd_old';
+          const cur = new Set(getCheckedDiscounts('calc-discount-list'));
+          if (state.selectedTerm >= 4) cur.add('d_old');
+          else cur.delete('d_old');
+          setCheckedDiscounts('calc-discount-list', Array.from(cur));
           updateTuitionCalculator();
         });
       });
@@ -2872,14 +3062,16 @@
         if (!st) return;
         const sel = document.getElementById('calc-course');
         const price = Number(sel.options[sel.selectedIndex]?.getAttribute('data-price') || 300);
-        const disc = state.discounts.find(d => d.id === document.getElementById('calc-discount-select').value) || state.discounts[0];
-        const finalTotal = Math.round(price * 8 * disc.rate);
+        const selectedIds = getCheckedDiscounts('calc-discount-list');
+        const { rate } = calcCombinedDiscountRate(selectedIds);
+        const finalTotal = Math.round(price * 8 * rate);
 
         st.courseName = sel.value;
         st.pricePerClass = price;
         st.term = state.selectedTerm;
         st.tuition = finalTotal;
-        st.discountId = disc.id;
+        st.discountIds = selectedIds;
+        st.discountId = selectedIds[0] || 'd_none';
         st.renewNextTerm = document.getElementById('calc-renew-select')?.value === 'yes';
         st.paid = document.getElementById('calc-payment-status').value === 'paid';
         if (st.paid) recordStudentPayment(st, `第${st.term}期試算套用`);
@@ -3001,8 +3193,15 @@
       ['edit-student-name', 'edit-student-phone'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => editDupWarn.classList.add('hidden'));
       });
+      document.getElementById('new-student-term').addEventListener('change', (e) => {
+        const cur = new Set(getCheckedDiscounts('new-student-discount-list'));
+        if (Number(e.target.value) >= 4) cur.add('d_old');
+        else cur.delete('d_old');
+        setCheckedDiscounts('new-student-discount-list', Array.from(cur));
+      });
       document.getElementById('header-add-student-btn').addEventListener('click', () => {
         newDupWarn.classList.add('hidden');
+        setCheckedDiscounts('new-student-discount-list', Number(document.getElementById('new-student-term').value) >= 4 ? ['d_old'] : []);
         const courseVal = document.getElementById('new-student-course').value;
         populateSlotSelectForCourse(courseVal, 'new-student-slot', 'new-student-cap-box', 'new-student-cap-msg', 'new-student-override-wrap', 'new-student-override-cap');
         addModal.classList.remove('hidden');
@@ -3051,10 +3250,10 @@
             return;
           }
         }
-        const discountId = document.getElementById('new-student-discount').value || (term >= 4 ? 'd_old' : 'd_none');
-        const discObj = state.discounts.find(d => d.id === discountId) || state.discounts[0];
+        const discountIds = getCheckedDiscounts('new-student-discount-list');
+        const { rate: newDiscRate } = calcCombinedDiscountRate(discountIds);
         const renewNextTerm = document.getElementById('new-student-renew').value === 'yes';
-        const tuition = Math.round(price * 8 * discObj.rate);
+        const tuition = Math.round(price * 8 * newDiscRate);
 
         state.students.unshift({
           id: 'st_' + Date.now(),
@@ -3070,7 +3269,8 @@
           status: 'active',
           startDate,
           tuition,
-          discountId: discObj.id,
+          discountIds,
+          discountId: discountIds[0] || 'd_none',
           paid,
           renewNextTerm,
           isOverCap: Boolean(matchSlot && getSlotEnrolledCount(matchSlot.id) >= matchSlot.cap && canOverrideCapacity() && document.getElementById('new-student-override-cap')?.checked),
@@ -3125,10 +3325,11 @@
           st.defaultSlotId = matchSlot.id;
           st.isOverCap = Boolean(enrolled >= matchSlot.cap && canOverrideCapacity() && overrideChecked);
         }
-        st.discountId = document.getElementById('edit-student-discount').value || (st.term >= 4 ? 'd_old' : 'd_none');
-        const editDiscObj = state.discounts.find(d => d.id === st.discountId) || state.discounts[0];
+        st.discountIds = getCheckedDiscounts('edit-student-discount-list');
+        st.discountId = st.discountIds[0] || 'd_none';
+        const { rate: editDiscRate } = calcCombinedDiscountRate(st.discountIds);
         st.renewNextTerm = document.getElementById('edit-student-renew').value === 'yes';
-        st.tuition = Math.round(st.pricePerClass * 8 * editDiscObj.rate);
+        st.tuition = Math.round(st.pricePerClass * 8 * editDiscRate);
         editModal.classList.add('hidden');
         saveCloudState();
         populateStudentPresetSelect();
@@ -3145,12 +3346,20 @@
         const st = state.students.find(s => s.id === activeHistoryStudentId);
         if (!st) return;
         st.term += 1;
+        st.loyaltyCount = (st.loyaltyCount || st.term - 1) + 1;
+        const getsLoyal = st.loyaltyCount >= 4;
         st.completed = 0;
         st.paid = false;
+        st.pausedDays = 0;
         st.renewNextTerm = true;
         st.preLeaves = [];
         st.startDate = formatDateStr(new Date());
-        st.tuition = Math.round(st.pricePerClass * 8 * (st.term >= 4 ? 0.9 : 1));
+        const curDiscs = getStudentDiscountIds(st).filter(id => id !== 'd_old');
+        if (getsLoyal) curDiscs.unshift('d_old');
+        st.discountIds = curDiscs;
+        st.discountId = curDiscs[0] || 'd_none';
+        const { rate: renewRate } = calcCombinedDiscountRate(curDiscs);
+        st.tuition = Math.round(st.pricePerClass * 8 * renewRate);
         saveCloudState();
         populateStudentPresetSelect();
         renderStudents();
@@ -3406,6 +3615,8 @@
         if (staffMatch) {
           state.isAuthenticated = true;
           state.sessionPwd = pwd;
+          state.pendingSessionPwd = '';
+          try { sessionStorage.setItem('nice_day_session_pwd', pwd); } catch (e) {}
           state.role = staffMatch.role;
           state.loggedInUser = staffMatch.name;
           document.getElementById('login-gate-overlay')?.classList.add('hidden');
@@ -3427,6 +3638,8 @@
         } else if (studentMatch) {
           state.isAuthenticated = true;
           state.sessionPwd = pwd;
+          state.pendingSessionPwd = '';
+          try { sessionStorage.setItem('nice_day_session_pwd', pwd); } catch (e) {}
           state.role = 'student';
           state.loggedInUser = studentMatch.name;
           state.activeStudentId = studentMatch.id;
@@ -3456,6 +3669,8 @@
       function performLogout() {
         state.isAuthenticated = false;
         state.sessionPwd = '';
+        state.pendingSessionPwd = '';
+        try { sessionStorage.removeItem('nice_day_session_pwd'); } catch (e) {}
         gateErr.classList.add('hidden');
         document.getElementById('gate-password-input').value = '';
         gateOverlay.classList.remove('hidden');
@@ -3497,12 +3712,9 @@
         renderMonthCalendar();
       });
 
-      // Auto-sync Taiwan National Holidays on open
-      NATIONAL_HOLIDAYS.forEach(nh => {
-        if (!state.holidays.some(h => h.date === nh.date)) {
-          state.holidays.push({ ...nh });
-        }
-      });
+      // Auto-sync Taiwan National Holidays for current & upcoming years (2026, 2027, 2028+)
+      const baseY = new Date().getFullYear();
+      [baseY, baseY + 1, baseY + 2, baseY + 3].forEach(yr => ensureNationalHolidaysForYear(yr));
       renderHolidays();
       renderSchedule();
       renderStudents();
@@ -3553,12 +3765,35 @@
       });
 
       // Boss-only Staff Management Modal
+      let editingStaffId = null;
       function renderStaffList() {
         const listEl = document.getElementById('staff-list');
         if (!listEl) return;
-        const roleNameMap = { teacher: '老師', admin_huwei: '虎尾行政', admin_xiluo: '西螺行政' };
+        const roleNameMap = { boss: '老闆', teacher: '老師', admin_huwei: '虎尾行政', admin_xiluo: '西螺行政' };
         listEl.innerHTML = (state.staff || []).map(sf => {
           const last3 = (sf.phone || '').replace(/\D/g, '').slice(-3);
+          if (editingStaffId === sf.id) {
+            return `
+              <div class="p-3 rounded-2xl bg-white border-2 border-[#B48A8A] space-y-2">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <input type="text" id="edit-staff-name-${sf.id}" value="${sf.name}" placeholder="姓名" class="rounded-xl border theme-border bg-[#FAF7F2] px-2.5 py-1.5 text-xs font-bold text-[#242B26] focus:outline-none" />
+                  <input type="tel" id="edit-staff-phone-${sf.id}" value="${sf.phone}" placeholder="手機號碼" class="rounded-xl border theme-border bg-[#FAF7F2] px-2.5 py-1.5 text-xs text-[#242B26] focus:outline-none" />
+                  ${sf.role === 'boss'
+                    ? `<div class="col-span-2 sm:col-span-1 flex items-center text-xs font-semibold theme-accent-text px-2">職務：老闆</div>`
+                    : `<select id="edit-staff-role-${sf.id}" class="col-span-2 sm:col-span-1 rounded-xl border theme-border bg-[#FAF7F2] px-2 py-1.5 text-xs text-[#242B26] focus:outline-none">
+                        <option value="teacher" ${sf.role === 'teacher' ? 'selected' : ''}>老師</option>
+                        <option value="admin_huwei" ${sf.role === 'admin_huwei' ? 'selected' : ''}>虎尾行政</option>
+                        <option value="admin_xiluo" ${sf.role === 'admin_xiluo' ? 'selected' : ''}>西螺行政</option>
+                      </select>`
+                  }
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button type="button" class="cancel-edit-staff-btn px-3 py-1 rounded-lg border theme-border text-xs font-semibold text-[#5A635C] hover:bg-black/5">取消</button>
+                  <button type="button" data-save-staff="${sf.id}" class="save-edit-staff-btn px-3 py-1 rounded-lg theme-btn-primary text-xs font-semibold">儲存修改</button>
+                </div>
+              </div>
+            `;
+          }
           return `
             <div class="p-3 rounded-2xl bg-[#FAF7F2] border theme-border flex items-center justify-between gap-3">
               <div>
@@ -3568,12 +3803,68 @@
                 </div>
                 <div class="text-xs text-[#5A635C] mt-0.5">手機：${sf.phone} ・ 密碼：<code class="bg-white px-1.5 py-0.5 rounded border theme-border font-semibold">${sf.name}${last3}</code></div>
               </div>
-              <button type="button" data-del-staff="${sf.id}" class="del-staff-btn px-2.5 py-1.5 rounded-xl border theme-border bg-white hover:bg-[#C87D55]/15 text-xs font-semibold text-[#9C4D25]">
-                移除
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-staff="${sf.id}" class="edit-staff-btn px-2.5 py-1.5 rounded-xl border theme-border bg-white hover:bg-black/5 text-xs font-semibold text-[#242B26]">
+                  編輯
+                </button>
+                ${sf.role !== 'boss' ? `
+                  <button type="button" data-del-staff="${sf.id}" class="del-staff-btn px-2.5 py-1.5 rounded-xl border theme-border bg-white hover:bg-[#C87D55]/15 text-xs font-semibold text-[#9C4D25]">
+                    移除
+                  </button>
+                ` : ''}
+              </div>
             </div>
           `;
         }).join('');
+
+        listEl.querySelectorAll('.edit-staff-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            editingStaffId = btn.getAttribute('data-edit-staff');
+            renderStaffList();
+          });
+        });
+
+        listEl.querySelectorAll('.cancel-edit-staff-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            editingStaffId = null;
+            renderStaffList();
+          });
+        });
+
+        listEl.querySelectorAll('.save-edit-staff-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-save-staff');
+            const sf = state.staff.find(s => s.id === id);
+            if (!sf) return;
+            const newName = document.getElementById(`edit-staff-name-${id}`).value.trim();
+            const newPhone = document.getElementById(`edit-staff-phone-${id}`).value.trim();
+            const roleEl = document.getElementById(`edit-staff-role-${id}`);
+            const newRole = roleEl ? roleEl.value : sf.role;
+            const last3 = newPhone.replace(/\D/g, '').slice(-3);
+            if (!newName || last3.length < 3) {
+              showToast('請輸入姓名與完整手機號碼（至少末 3 碼）', 'warn');
+              return;
+            }
+            const oldName = sf.name;
+            sf.name = newName;
+            sf.phone = newPhone;
+            sf.role = newRole;
+            sf.branch = newRole === 'boss' ? 'all' : (newRole === 'admin_xiluo' ? 'xiluo' : 'huwei');
+            if (oldName !== newName) {
+              state.slots.forEach(sl => {
+                if (sl.teacher === oldName) sl.teacher = newName;
+              });
+              if (state.loggedInUser === oldName) state.loggedInUser = newName;
+            }
+            editingStaffId = null;
+            saveCloudState();
+            renderCourseDropdowns();
+            renderSchedule();
+            populateRollCallSelect();
+            renderStaffList();
+            showToast(`已更新員工「${newName}」（新密碼：${newName}${last3}）`);
+          });
+        });
 
         listEl.querySelectorAll('.del-staff-btn').forEach(btn => {
           btn.addEventListener('click', () => {
