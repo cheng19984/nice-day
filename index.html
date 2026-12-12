@@ -406,6 +406,10 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <label for="rollcall-slot-select" class="block text-xs font-semibold text-[#5A635C]">選擇要點名的課堂時段</label>
                 <span id="rollcall-today-badge"></span>
+                <select id="rollcall-week-mode" class="hidden rounded-full border theme-border bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#242B26] focus:outline-none">
+                  <option value="upcoming">未來一週課表（今日起）</option>
+                  <option value="last_week">上週課程（點名修正）</option>
+                </select>
               </div>
               <select id="rollcall-slot-select" class="w-full sm:w-96 rounded-xl border theme-border bg-[#FAF7F2] px-3.5 py-3 sm:py-2.5 text-base sm:text-sm font-bold text-[#242B26] focus:outline-none"></select>
             </div>
@@ -1214,6 +1218,8 @@
       selectedTerm: 1,
       scheduleFilter: 'all',
       activeSlotId: 'hw1',
+      rollCallWeekMode: 'upcoming',
+      hasUnsyncedLocalChanges: false,
       discounts: [
         { id: 'd_none', name: '無額外折扣', rate: 1 },
         { id: 'd_old', name: '第 4 期起 9 折', rate: 0.9 }
@@ -1591,6 +1597,14 @@
       document.getElementById('boss-open-course-wrap').classList.toggle('hidden', role !== 'boss');
       document.getElementById('boss-discount-card').classList.toggle('hidden', role !== 'boss');
       document.getElementById('header-staff-btn')?.classList.toggle('hidden', role !== 'boss');
+      const rcWeekSel = document.getElementById('rollcall-week-mode');
+      if (rcWeekSel) {
+        rcWeekSel.classList.toggle('hidden', !isAdminOrBoss);
+        if (!isAdminOrBoss) {
+          state.rollCallWeekMode = 'upcoming';
+          rcWeekSel.value = 'upcoming';
+        }
+      }
 
       applyBranchTheme();
 
@@ -2296,15 +2310,18 @@
         return;
       }
       const now = new Date();
-      const mondayOffset = (now.getDay() + 6) % 7;
-      const mondayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
       const todayCount = slots.filter(s => s.day === todayDay).length;
       const todayBadgeEl = document.getElementById('rollcall-today-badge');
+      const isLastWeekMode = state.rollCallWeekMode === 'last_week' && (state.role === 'boss' || state.role === 'admin_huwei' || state.role === 'admin_xiluo');
       if (todayBadgeEl) {
         const todayMD = `${now.getMonth() + 1}月${now.getDate()}日`;
-        todayBadgeEl.innerHTML = todayCount > 0
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C87D55]/15 text-[#C87D55] text-[11px] font-bold">🔔 今日（${todayMD} ${todayDay}）有 ${todayCount} 堂課</span>`
-          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF7F2] border theme-border text-[#5A635C] text-[11px] font-medium">📅 今日（${todayMD} ${todayDay}）無排課</span>`;
+        if (isLastWeekMode) {
+          todayBadgeEl.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCE2B8] text-[#8A5A19] text-[11px] font-bold">🛠️ 上週點名修正模式（今日 ${todayMD}）</span>`;
+        } else {
+          todayBadgeEl.innerHTML = todayCount > 0
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C87D55]/15 text-[#C87D55] text-[11px] font-bold">🔔 今日（${todayMD} ${todayDay}）有 ${todayCount} 堂課</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF7F2] border theme-border text-[#5A635C] text-[11px] font-medium">📅 今日（${todayMD} ${todayDay}）無排課</span>`;
+        }
       }
       const todayIdx = WEEKDAYS.indexOf(todayDay);
       const sortedSlots = [...slots].sort((a, b) => {
@@ -2314,9 +2331,11 @@
       });
       sel.innerHTML = sortedSlots.map(s => {
         const dayIdx = WEEKDAYS.indexOf(s.day);
-        const slotDate = dayIdx >= 0 ? new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + dayIdx) : null;
-        const datePrefix = slotDate ? `${slotDate.getMonth() + 1}月${slotDate.getDate()}日 ` : '';
-        const todayTag = s.day === todayDay ? '🔔【今日】' : '';
+        const forwardDays = dayIdx >= 0 ? (dayIdx - todayIdx + 7) % 7 : 0;
+        const offsetDays = isLastWeekMode ? (forwardDays - 7) : forwardDays;
+        const slotDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
+        const datePrefix = `${slotDate.getMonth() + 1}月${slotDate.getDate()}日 `;
+        const todayTag = (!isLastWeekMode && s.day === todayDay) ? '🔔【今日】' : (isLastWeekMode ? '【上週】' : '');
         return `<option value="${s.id}">${todayTag}${datePrefix}${s.day} ${s.time}｜${s.name}（${s.teacher}・NT$${s.price}）</option>`;
       }).join('');
       if (slots.some(s => s.id === state.activeSlotId)) sel.value = state.activeSlotId;
@@ -2818,6 +2837,7 @@
     }
 
     function saveCloudState() {
+      state.hasUnsyncedLocalChanges = true;
       try {
         localStorage.setItem('nice_day_v2_state', JSON.stringify({
           branch: state.branch,
@@ -2865,15 +2885,18 @@
           })
         });
         if (res.ok) {
+          state.hasUnsyncedLocalChanges = false;
           if (dot && txt) {
             dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
             txt.textContent = 'Supabase 已同步';
           }
         } else if (dot && txt) {
+          state.hasUnsyncedLocalChanges = true;
           dot.className = 'w-2 h-2 rounded-full bg-[#C87D55]';
           txt.textContent = `Supabase 錯誤 (${res.status})`;
         }
       } catch (e) {
+        state.hasUnsyncedLocalChanges = true;
         if (dot && txt) {
           dot.className = 'w-2 h-2 rounded-full bg-[#C87D55]';
           txt.textContent = '本機暫存';
@@ -3960,9 +3983,42 @@
         showToast(`已新增員工「${name}」（密碼：${name}${last3}）`);
       });
 
-      document.getElementById('sync-now-btn').addEventListener('click', () => {
-        syncToSupabase();
-        showToast('已觸發 Supabase 同步');
+      document.getElementById('rollcall-week-mode')?.addEventListener('change', (e) => {
+        state.rollCallWeekMode = e.target.value;
+        populateRollCallSelect();
+        renderAttendance();
+      });
+
+      window.addEventListener('online', () => {
+        if (state.hasUnsyncedLocalChanges) {
+          syncToSupabase();
+          showToast('網路已恢復，已自動將本機暫存同步至雲端');
+        } else if (state.isAuthenticated) {
+          loadFromSupabase();
+        }
+      });
+
+      // Periodic auto-recovery when status is stuck in 本機暫存 / 錯誤 due to momentary network hiccup
+      setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        const statusTxt = document.getElementById('sync-status-text')?.textContent || '';
+        const isOfflineBadge = statusTxt.includes('本機暫存') || statusTxt.includes('錯誤');
+        if (state.hasUnsyncedLocalChanges) {
+          syncToSupabase();
+        } else if (isOfflineBadge && state.isAuthenticated) {
+          loadFromSupabase();
+        }
+      }, 15000);
+
+      document.getElementById('sync-now-btn').addEventListener('click', async () => {
+        if (state.hasUnsyncedLocalChanges) {
+          await syncToSupabase();
+          if (!state.hasUnsyncedLocalChanges) showToast('已將本機暫存動作補傳至 Supabase');
+          else showToast('目前仍無法連線雲端，資料保留於本機暫存', 'warn');
+        } else {
+          await loadFromSupabase();
+          showToast('已從 Supabase 更新最新資料');
+        }
       });
     });
   </script>
