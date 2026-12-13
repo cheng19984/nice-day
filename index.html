@@ -291,6 +291,9 @@
             </div>
           </div>
 
+          <!-- Countdown Alert Banner (<= 3 remaining classes) -->
+          <div id="students-countdown-alert" class="hidden rounded-2xl px-4 py-3 bg-[#FCE2B8]/60 border border-[#C87D55]/35 text-xs text-[#8A5A19] flex flex-wrap items-center gap-2"></div>
+
           <!-- Horizontal List of Students -->
           <div id="students-list" class="space-y-3"></div>
         </section>
@@ -607,6 +610,7 @@
               <div class="bg-[#FAF7F2] rounded-2xl p-3 border theme-border">
                 <div class="text-[11px] text-[#5A635C]">完課進度</div>
                 <div id="sp-progress" class="text-base sm:text-lg font-bold text-[#242B26] mt-0.5 whitespace-nowrap">4 / 8 堂</div>
+                <div id="sp-progress-countdown" class="hidden text-[11px] font-bold text-[#8A5A19] mt-0.5 whitespace-nowrap"></div>
               </div>
               <div class="bg-[#FAF7F2] rounded-2xl p-3 border theme-border">
                 <div class="text-[11px] text-[#5A635C]">可用補課額度</div>
@@ -617,6 +621,8 @@
                 <div id="sp-tuition" class="text-base sm:text-lg font-bold theme-accent-text mt-0.5 whitespace-nowrap">NT$ 2,400</div>
               </div>
             </div>
+
+            <div id="sp-countdown-banner" class="hidden rounded-2xl px-4 py-3 bg-[#FCE2B8]/60 border border-[#C87D55]/35 text-xs sm:text-sm font-semibold text-[#8A5A19] flex items-center gap-2"></div>
 
             <details class="pt-3 border-t theme-border group">
               <summary class="flex items-center justify-between text-xs cursor-pointer list-none select-none focus:outline-none py-1">
@@ -1009,7 +1015,7 @@
       <div id="ph-modal-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
 
       <div class="pt-3 border-t theme-border flex items-center justify-between gap-2">
-        <span class="text-[11px] text-[#5A635C]">續期後會保留所有歷史繳費紀錄</span>
+        <span id="ph-modal-footer-note" class="text-[11px] text-[#5A635C]">續期後會保留所有歷史繳費紀錄</span>
         <button id="ph-renew-term-btn" type="button" class="px-3.5 py-2 rounded-xl theme-btn-primary text-xs font-semibold shrink-0">
           續報下一期（+1 期）
         </button>
@@ -1262,6 +1268,7 @@
       spMakeupCalMonth: new Date().getMonth(),
       spSelectedMakeupDate: '',
       editingDiscountId: null,
+      rpcActive: false,
       hasUnsyncedLocalChanges: false,
       discounts: [
         { id: 'd_none', name: '無額外折扣', rate: 1 },
@@ -1393,6 +1400,15 @@
     }
 
     let activeHistoryStudentId = null;
+    function formatHistoryStatusLabel(h, st) {
+      const isUnpaidRow = (h.note || '').includes('未繳費') || (h.paidAt || '').includes('待繳費') || (h.term === st.term && !st.paid);
+      if (isUnpaidRow) return { text: '未繳費', unpaid: true };
+      const hasNineOff = (h.note || '').includes('9折');
+      const paidPrefix = hasNineOff ? '已繳費（9折）' : '已繳費';
+      if (h.term < st.term) return { text: `${paidPrefix} ・ 已完課`, unpaid: false };
+      return { text: st.completed >= 8 ? `${paidPrefix} ・ 已完課` : `${paidPrefix} ・ 上課中（${st.completed}/8堂）`, unpaid: false };
+    }
+
     function openPaymentHistoryModal(studentId) {
       const st = state.students.find(s => s.id === studentId);
       if (!st) return;
@@ -1411,29 +1427,45 @@
             paidAt: isCurrent && !st.paid ? '待繳費（本期尚未繳費）' : '歷史期數已補齊',
             amount: amt,
             courseName: st.courseName,
-            note: isCurrent ? (st.paid ? '本期已繳費' : '未繳費') : (t >= 4 ? `第${t}期 9折已完課` : '已完課')
+            note: isCurrent ? (st.paid ? '已繳費' : '未繳費') : (t >= 4 ? '9折' : '已繳費')
           });
         }
       }
       const hist = Array.from(histMap.values()).sort((a, b) => b.term - a.term);
+      let hasUnpaidTerm = !st.paid;
       const listEl = document.getElementById('ph-modal-list');
       listEl.innerHTML = hist.length === 0
         ? `<div class="p-4 rounded-2xl bg-[#FAF7F2] border theme-border text-xs text-[#5A635C] text-center">尚無歷史繳費紀錄。</div>`
         : hist.map(h => {
-            const isUnpaidNote = h.note === '未繳費' || String(h.paidAt).startsWith('待繳費');
+            const stInfo = formatHistoryStatusLabel(h, st);
+            if (stInfo.unpaid) hasUnpaidTerm = true;
             return `
-              <div class="p-3 rounded-2xl bg-[#FAF7F2] border theme-border flex items-center justify-between gap-3">
+              <div class="p-3 rounded-2xl bg-[#FAF7F2] border ${stInfo.unpaid ? 'border-[#C87D55]/50' : 'theme-border'} flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-sm font-bold text-[#242B26]">第 ${h.term} 期 ・ ${h.courseName}</div>
+                  <div class="text-sm font-bold text-[#242B26]">第 ${h.term} 期 ・ ${h.courseName || st.courseName}</div>
                   <div class="text-xs text-[#5A635C] mt-0.5">繳費時間：${h.paidAt}</div>
                 </div>
-                <div class="text-right">
-                  <div class="text-sm font-bold theme-accent-text">NT$ ${Number(h.amount).toLocaleString()}</div>
-                  <div class="text-[11px] ${isUnpaidNote ? 'text-[#C87D55]' : 'text-[#4A6B53]'} font-semibold">${h.note || '已繳費'}</div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-bold theme-accent-text">NT$ ${Number(h.amount || 0).toLocaleString()}</div>
+                  <div class="text-[11px] ${stInfo.unpaid ? 'text-[#C87D55]' : 'text-[#4A6B53]'} font-semibold">${stInfo.text}</div>
                 </div>
               </div>
             `;
           }).join('');
+
+      const renewBtn = document.getElementById('ph-renew-term-btn');
+      const footerNote = document.getElementById('ph-modal-footer-note');
+      if (renewBtn && footerNote) {
+        if (hasUnpaidTerm) {
+          renewBtn.disabled = true;
+          renewBtn.className = 'px-3.5 py-2 rounded-xl bg-black/10 text-[#5A635C] cursor-not-allowed text-xs font-semibold shrink-0';
+          footerNote.innerHTML = '<span class="text-[#C87D55] font-semibold">⚠️ 尚有未繳費期別，需先完成繳費才可續報下一期</span>';
+        } else {
+          renewBtn.disabled = false;
+          renewBtn.className = 'px-3.5 py-2 rounded-xl theme-btn-primary text-xs font-semibold shrink-0';
+          footerNote.textContent = '續期後會保留所有歷史繳費紀錄';
+        }
+      }
       document.getElementById('payment-history-modal').classList.remove('hidden');
     }
 
@@ -1837,6 +1869,21 @@
 
     function renderStudents() {
       updateKPIsAndBadges();
+      const alertEl = document.getElementById('students-countdown-alert');
+      if (alertEl) {
+        const branchActive = getBranchStudents().filter(s => (s.membershipStatus || 'active') === 'active');
+        const countdownStudents = branchActive
+          .map(s => ({ s, rem: Math.max(0, 8 - Number(s.completed || 0)) }))
+          .filter(x => x.rem >= 1 && x.rem <= 3)
+          .sort((a, b) => a.rem - b.rem);
+        if (countdownStudents.length > 0) {
+          alertEl.classList.remove('hidden');
+          alertEl.innerHTML = `<span class="font-bold">⏳ 課程倒數提醒（剩餘 3 堂內）：</span>` + countdownStudents.map(x => `<span class="px-2 py-0.5 rounded-full bg-white/80 border border-[#C87D55]/30 font-semibold">${x.s.name}（倒數 ${x.rem} 堂）</span>`).join('');
+        } else {
+          alertEl.classList.add('hidden');
+          alertEl.innerHTML = '';
+        }
+      }
       const query = document.getElementById('student-search').value.trim().toLowerCase();
       const courseFilter = document.getElementById('student-course-filter').value;
       const paymentFilter = document.getElementById('student-payment-filter').value;
@@ -1899,6 +1946,12 @@
               <div>
                 <div class="text-[#5A635C]">完課進度</div>
                 <div class="font-semibold text-[#242B26] mt-0.5">${st.completed} / 8 堂${isPaused ? ' (停)' : ''}</div>
+                ${(() => {
+                  const remCls = Math.max(0, 8 - Number(st.completed || 0));
+                  return isActive && remCls >= 1 && remCls <= 3
+                    ? `<div class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FCE2B8] text-[#8A5A19] whitespace-nowrap">⏳ 倒數 ${remCls} 堂課</div>`
+                    : '';
+                })()}
               </div>
               <div>
                 <div class="text-[#5A635C]">本期學費</div>
@@ -2517,7 +2570,8 @@
               st.pendingMakeup += 1;
               showToast(`${st.name} 已登記請假，待補課 +1`, 'warn');
             }
-            saveCloudState();
+            if (state.role === 'teacher') sendTeacherActionRpc('rollcall', { slotId: slot.id, studentId: sid, rcAction: action, date: activeSlotDateStr });
+            else saveCloudState();
             renderStudents();
             renderAttendance();
           });
@@ -2563,7 +2617,8 @@
             st.pendingMakeup -= 1;
             st.completed = Math.min(8, st.completed + 1);
             state.makeupCheckins.push({ slotId: slot.id, studentId: sid, diff, date: activeSlotDateStr });
-            saveCloudState();
+            if (state.role === 'teacher') sendTeacherActionRpc('makeup_checkin', { slotId: slot.id, studentId: sid, diff, date: activeSlotDateStr });
+            else saveCloudState();
             showToast(`${st.name} 補課報到完成${diff > 0 ? `（補差額 NT$ ${diff}）` : ''}`);
             renderStudents();
             renderAttendance();
@@ -2811,6 +2866,27 @@
       document.getElementById('sp-student-name').textContent = st.name;
       document.getElementById('sp-student-meta').textContent = `${branchInfo.name} ・ ${st.courseName} ・ 第 ${st.term} 期`;
       document.getElementById('sp-progress').textContent = `${st.completed} / 8 堂`;
+      const spRemCls = Math.max(0, 8 - Number(st.completed || 0));
+      const spProgCd = document.getElementById('sp-progress-countdown');
+      const spCdBanner = document.getElementById('sp-countdown-banner');
+      const spShowCd = (st.membershipStatus || 'active') !== 'inactive' && spRemCls >= 1 && spRemCls <= 3;
+      if (spProgCd) {
+        if (spShowCd) {
+          spProgCd.textContent = `⏳ 倒數 ${spRemCls} 堂課`;
+          spProgCd.classList.remove('hidden');
+        } else {
+          spProgCd.classList.add('hidden');
+        }
+      }
+      if (spCdBanner) {
+        if (spShowCd) {
+          spCdBanner.innerHTML = `<span>⏳ 課程倒數提醒：本期僅剩 <strong>${spRemCls}</strong> 堂課${spRemCls === 1 ? '（最後 1 堂）' : ''}，請留意補課期限與續報安排！</span>`;
+          spCdBanner.classList.remove('hidden');
+        } else {
+          spCdBanner.classList.add('hidden');
+          spCdBanner.innerHTML = '';
+        }
+      }
       document.getElementById('sp-makeup-credits').textContent = `${st.pendingMakeup} 堂`;
       document.getElementById('sp-tuition').textContent = `NT$ ${st.tuition.toLocaleString()}`;
 
@@ -2829,12 +2905,21 @@
           spHistListEl.innerHTML = '';
         } else {
           spLastEl.textContent = `上次繳費：${spHist[0].paidAt}`;
-          spHistListEl.innerHTML = spHist.map(h => `
-            <div class="flex items-center justify-between text-xs bg-[#FAF7F2] px-3 py-2 rounded-xl border theme-border">
-              <span class="font-semibold text-[#242B26]">第 ${h.term} 期 ・ ${h.courseName}</span>
-              <span class="text-[#5A635C]">${h.paidAt} ・ <strong class="theme-accent-text">NT$ ${Number(h.amount).toLocaleString()}</strong></span>
-            </div>
-          `).join('');
+          spHistListEl.innerHTML = spHist.map(h => {
+            const stInfo = formatHistoryStatusLabel(h, st);
+            return `
+              <div class="flex items-center justify-between gap-2 text-xs bg-[#FAF7F2] px-3 py-2 rounded-xl border ${stInfo.unpaid ? 'border-[#C87D55]/50' : 'theme-border'}">
+                <div>
+                  <div class="font-semibold text-[#242B26]">第 ${h.term} 期 ・ ${h.courseName}</div>
+                  <div class="text-[11px] text-[#5A635C]">${h.paidAt}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="font-bold theme-accent-text">NT$ ${Number(h.amount).toLocaleString()}</div>
+                  <div class="text-[10px] ${stInfo.unpaid ? 'text-[#C87D55] font-bold' : 'text-[#4A6B53] font-semibold'}">${stInfo.text}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
         }
       }
 
@@ -2979,6 +3064,7 @@
             }
             st.preLeaves = (st.preLeaves || []).filter(d => d !== ds);
             st.pendingMakeup = Math.max(0, st.pendingMakeup - 1);
+            sendStudentActionRpc('cancel_leave', { date: ds });
             if (slot && state.rollCallRecords[`${slot.id}_${st.id}`] === 'leave') {
               delete state.rollCallRecords[`${slot.id}_${st.id}`];
             }
@@ -3006,6 +3092,7 @@
             if (!Array.isArray(st.preLeaves)) st.preLeaves = [];
             if (!st.preLeaves.includes(ds)) st.preLeaves.push(ds);
             st.pendingMakeup += 1;
+            sendStudentActionRpc('preleave', { date: ds });
             saveCloudState();
             renderStudents();
             renderStudentPortal();
@@ -3162,6 +3249,7 @@
             st.pendingMakeup -= 1;
             st.completed = Math.min(8, st.completed + 1);
             state.makeupCheckins.push({ slotId: sid, studentId: st.id, diff, date: bookDate });
+            sendStudentActionRpc('book_makeup', { slotId: sid, date: bookDate, diff });
             saveCloudState();
             renderStudents();
             renderSchedule();
@@ -3209,8 +3297,10 @@
             btn.addEventListener('click', () => {
               const idx = Number(btn.getAttribute('data-cancel-makeup-idx'));
               if (Number.isNaN(idx) || !state.makeupCheckins[idx]) return;
+              const removedMk = state.makeupCheckins[idx];
               state.makeupCheckins.splice(idx, 1);
               st.pendingMakeup += 1;
+              sendStudentActionRpc('cancel_makeup', { slotId: removedMk.slotId, date: removedMk.date || '' });
               st.completed = Math.max(0, st.completed - 1);
               saveCloudState();
               renderStudents();
@@ -3249,28 +3339,83 @@
       return { ...base, ...extra };
     }
 
+    function applyLoadedPayload(p) {
+      if (!p) return;
+      if (Array.isArray(p.discounts)) state.discounts = p.discounts;
+      if (Array.isArray(p.holidays)) state.holidays = p.holidays;
+      if (Array.isArray(p.staff)) state.staff = p.staff;
+      if (Array.isArray(p.slots)) state.slots = p.slots;
+      if (Array.isArray(p.students)) state.students = p.students;
+      if (p.rollCallRecords) state.rollCallRecords = p.rollCallRecords;
+      if (Array.isArray(p.makeupCheckins)) state.makeupCheckins = p.makeupCheckins;
+      try {
+        localStorage.setItem('nice_day_v2_state', JSON.stringify({
+          branch: state.branch,
+          discounts: state.discounts,
+          holidays: state.holidays,
+          staff: state.staff,
+          slots: state.slots,
+          students: state.students,
+          rollCallRecords: state.rollCallRecords,
+          makeupCheckins: state.makeupCheckins
+        }));
+      } catch (e) {}
+    }
+
+    async function callSupabaseRpc(fnName, args) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: 'POST',
+        headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(args)
+      });
+      if (res.status === 404) return { notInstalled: true };
+      if (!res.ok) return { errorStatus: res.status };
+      const data = await res.json();
+      return { data };
+    }
+
     async function syncToSupabase() {
       const dot = document.getElementById('sync-dot');
       const txt = document.getElementById('sync-status-text');
+      const payloadObj = {
+        discounts: state.discounts,
+        holidays: state.holidays,
+        staff: state.staff,
+        slots: state.slots,
+        students: state.students,
+        rollCallRecords: state.rollCallRecords,
+        makeupCheckins: state.makeupCheckins
+      };
       try {
+        if (state.sessionPwd && (state.role === 'boss' || state.role === 'admin_huwei' || state.role === 'admin_xiluo')) {
+          const rpcRes = await callSupabaseRpc('nd_save_state', { p_pwd: state.sessionPwd, p_payload: payloadObj });
+          if (!rpcRes.notInstalled) {
+            if (rpcRes.data && rpcRes.data.ok) {
+              state.rpcActive = true;
+              state.hasUnsyncedLocalChanges = false;
+              if (dot && txt) {
+                dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
+                txt.textContent = 'Supabase 已同步';
+              }
+            } else {
+              state.hasUnsyncedLocalChanges = true;
+              if (dot && txt) {
+                dot.className = 'w-2 h-2 rounded-full bg-[#C87D55]';
+                txt.textContent = `Supabase 錯誤 (${rpcRes.errorStatus || '權限'})`;
+              }
+            }
+            return;
+          }
+        }
+
+        if (state.rpcActive && state.role !== 'boss') return;
         const res = await fetch(`${SUPABASE_URL}/rest/v1/nice_day_state?on_conflict=id`, {
           method: 'POST',
           headers: getSupabaseHeaders({
             'Content-Type': 'application/json',
             'Prefer': 'resolution=merge-duplicates'
           }),
-          body: JSON.stringify({
-            id: 'main',
-            payload: {
-              discounts: state.discounts,
-              holidays: state.holidays,
-              staff: state.staff,
-              slots: state.slots,
-              students: state.students,
-              rollCallRecords: state.rollCallRecords,
-              makeupCheckins: state.makeupCheckins
-            }
-          })
+          body: JSON.stringify({ id: 'main', payload: payloadObj })
         });
         if (res.ok) {
           state.hasUnsyncedLocalChanges = false;
@@ -3292,14 +3437,81 @@
       }
     }
 
+    async function sendStudentActionRpc(action, data) {
+      if (!state.rpcActive || !state.sessionPwd) return;
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-status-text');
+      try {
+        const res = await callSupabaseRpc('nd_student_action', { p_pwd: state.sessionPwd, p_action: action, p_data: data });
+        if (res.data && res.data.ok) {
+          state.hasUnsyncedLocalChanges = false;
+          if (dot && txt) {
+            dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
+            txt.textContent = 'Supabase 已同步';
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function sendTeacherActionRpc(action, data) {
+      if (!state.rpcActive || !state.sessionPwd) return;
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-status-text');
+      try {
+        const res = await callSupabaseRpc('nd_teacher_action', { p_pwd: state.sessionPwd, p_action: action, p_data: data });
+        if (res.data && res.data.ok) {
+          state.hasUnsyncedLocalChanges = false;
+          if (dot && txt) {
+            dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
+            txt.textContent = 'Supabase 已同步';
+          }
+        }
+      } catch (e) {}
+    }
+
     async function loadFromSupabase() {
       const dot = document.getElementById('sync-dot');
       const txt = document.getElementById('sync-status-text');
       try {
+        const activePwd = state.sessionPwd || state.pendingSessionPwd;
+        if (activePwd) {
+          const rpcRes = await callSupabaseRpc('nd_login', { p_pwd: activePwd });
+          if (!rpcRes.notInstalled) {
+            state.rpcActive = true;
+            if (rpcRes.data && rpcRes.data.ok && rpcRes.data.payload) {
+              const p = rpcRes.data.payload;
+              applyLoadedPayload(p);
+              if (!(state.staff || []).some(sf => sf.role === 'boss')) {
+                state.staff = [{ id: 'sf0', name: '老闆', phone: '0900-000-000', role: 'boss', branch: 'all' }, ...(state.staff || [])];
+              }
+              _generatedHolidayYears.clear();
+              const curY = new Date().getFullYear();
+              [curY, curY + 1, curY + 2, curY + 3, state.calYear].forEach(yr => ensureNationalHolidaysForYear(yr));
+              renderDiscounts();
+              renderHolidays();
+              applyBranchTheme();
+              authenticateByPassword(activePwd, true);
+              if (dot && txt) {
+                dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
+                txt.textContent = 'Supabase 已連線';
+              }
+            }
+            return;
+          }
+        }
+
         const res = await fetch(`${SUPABASE_URL}/rest/v1/nice_day_state?id=eq.main&select=payload`, {
           headers: getSupabaseHeaders()
         });
         if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            state.rpcActive = true;
+            if (dot && txt) {
+              dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
+              txt.textContent = '請先登入驗證';
+            }
+            return;
+          }
           if (dot && txt) {
             dot.className = 'w-2 h-2 rounded-full bg-[#C87D55]';
             txt.textContent = `Supabase 錯誤 (${res.status})`;
@@ -3309,25 +3521,7 @@
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
           const p = rows[0].payload;
-          if (Array.isArray(p.discounts)) state.discounts = p.discounts;
-          if (Array.isArray(p.holidays)) state.holidays = p.holidays;
-          if (Array.isArray(p.staff)) state.staff = p.staff;
-          if (Array.isArray(p.slots)) state.slots = p.slots;
-          if (Array.isArray(p.students)) state.students = p.students;
-          if (p.rollCallRecords) state.rollCallRecords = p.rollCallRecords;
-          if (Array.isArray(p.makeupCheckins)) state.makeupCheckins = p.makeupCheckins;
-          try {
-            localStorage.setItem('nice_day_v2_state', JSON.stringify({
-              branch: state.branch,
-              discounts: state.discounts,
-              holidays: state.holidays,
-              staff: state.staff,
-              slots: state.slots,
-              students: state.students,
-              rollCallRecords: state.rollCallRecords,
-              makeupCheckins: state.makeupCheckins
-            }));
-          } catch (e) {}
+          applyLoadedPayload(p);
           if (!(state.staff || []).some(sf => sf.role === 'boss')) {
             state.staff = [{ id: 'sf0', name: '老闆', phone: '0900-000-000', role: 'boss', branch: 'all' }, ...(state.staff || [])];
           }
@@ -3787,6 +3981,11 @@
       document.getElementById('ph-renew-term-btn').addEventListener('click', () => {
         const st = state.students.find(s => s.id === activeHistoryStudentId);
         if (!st) return;
+        const hasUnpaid = !st.paid || (st.paymentHistory || []).some(h => (h.note || '').includes('未繳費') || (h.paidAt || '').includes('待繳費'));
+        if (hasUnpaid) {
+          showToast('尚有未繳費期別，請先完成繳費才可續報下一期', 'warn');
+          return;
+        }
         st.term += 1;
         st.loyaltyCount = (st.loyaltyCount || st.term - 1) + 1;
         const getsLoyal = st.loyaltyCount >= 4;
@@ -4114,9 +4313,34 @@
 
       const gateOverlay = document.getElementById('login-gate-overlay');
       const gateErr = document.getElementById('gate-error-msg');
-      document.getElementById('login-gate-form').addEventListener('submit', (e) => {
+      document.getElementById('login-gate-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const pwd = document.getElementById('gate-password-input').value.trim();
+        if (!pwd) return;
+        try {
+          const rpcRes = await callSupabaseRpc('nd_login', { p_pwd: pwd });
+          if (!rpcRes.notInstalled) {
+            state.rpcActive = true;
+            if (rpcRes.data && rpcRes.data.ok && rpcRes.data.payload) {
+              applyLoadedPayload(rpcRes.data.payload);
+              if (authenticateByPassword(pwd)) {
+                gateErr.classList.add('hidden');
+                e.target.reset();
+                const dot = document.getElementById('sync-dot');
+                const txt = document.getElementById('sync-status-text');
+                if (dot && txt) {
+                  dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
+                  txt.textContent = 'Supabase 已連線';
+                }
+                return;
+              }
+            } else if (rpcRes.data && rpcRes.data.ok === false) {
+              gateErr.textContent = '密碼錯誤，請輸入正確的「姓名＋手機末 3 碼」（例：老闆000、阿華111、彎彎333、林小美678）';
+              gateErr.classList.remove('hidden');
+              return;
+            }
+          }
+        } catch (err) {}
         if (authenticateByPassword(pwd)) {
           gateErr.classList.add('hidden');
           e.target.reset();
