@@ -72,6 +72,27 @@
 </head>
 <body class="antialiased selection:bg-black/10">
 
+  <!-- Boss & Admin: Student Full-Term Leave Management Modal -->
+  <div id="student-term-leave-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 border theme-border shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <span class="text-xs font-bold theme-accent-text">整期課表與請假管理</span>
+          <h3 id="stl-modal-title" class="text-lg sm:text-xl font-bold text-[#242B26] mt-0.5">學員整期課表</h3>
+          <p id="stl-modal-sub" class="text-xs text-[#5A635C] mt-0.5"></p>
+        </div>
+        <button id="close-stl-modal" type="button" class="p-1.5 rounded-lg text-[#5A635C] hover:bg-black/5">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="stl-modal-list" class="overflow-y-auto pr-1 space-y-2"></div>
+      <div class="pt-2 border-t theme-border flex items-center justify-between gap-3 shrink-0">
+        <span class="text-[11px] text-[#5A635C]">老闆／行政可於此直接修改整期（8堂）請假，不受課前 1.5 小時限制</span>
+        <button id="confirm-close-stl-btn" type="button" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-semibold shrink-0">完成</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Login Gate Overlay (Required on initial open) -->
   <div id="login-gate-overlay" class="fixed inset-0 z-[100] bg-[#FBF6F4] flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 border border-[#E8D9D6] shadow-2xl space-y-5">
@@ -404,19 +425,18 @@
 
         <!-- VIEW 3: 點名系統 (Roll Call - Boss, Admin & Teacher) -->
         <section id="view-attendance" class="view-section hidden space-y-6">
-          <div class="bg-white rounded-2xl p-5 border theme-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <label for="rollcall-slot-select" class="block text-xs font-semibold text-[#5A635C]">選擇要點名的課堂時段</label>
-                <span id="rollcall-today-badge"></span>
-                <select id="rollcall-week-mode" class="hidden rounded-full border theme-border bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#242B26] focus:outline-none">
-                  <option value="upcoming">未來一週課表（今日起）</option>
-                  <option value="last_week">上週課程（點名修正）</option>
-                </select>
+          <div class="bg-white rounded-2xl p-5 border theme-border space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <label for="rollcall-slot-select" class="block text-xs font-semibold text-[#5A635C]">選擇要點名的課堂時段</label>
+                  <span id="rollcall-today-badge"></span>
+                </div>
+                <select id="rollcall-slot-select" class="w-full sm:w-96 rounded-xl border theme-border bg-[#FAF7F2] px-3.5 py-3 sm:py-2.5 text-base sm:text-sm font-bold text-[#242B26] focus:outline-none"></select>
               </div>
-              <select id="rollcall-slot-select" class="w-full sm:w-96 rounded-xl border theme-border bg-[#FAF7F2] px-3.5 py-3 sm:py-2.5 text-base sm:text-sm font-bold text-[#242B26] focus:outline-none"></select>
+              <div id="rollcall-slot-summary" class="flex flex-wrap gap-2 text-xs sm:text-sm"></div>
             </div>
-            <div id="rollcall-slot-summary" class="flex flex-wrap gap-2 text-xs sm:text-sm"></div>
+            <div id="rollcall-admin-enrolled-bar" class="hidden pt-3 border-t theme-border flex flex-wrap items-center gap-2 text-xs"></div>
           </div>
 
           <div class="grid lg:grid-cols-12 gap-6">
@@ -1672,14 +1692,7 @@
       document.getElementById('boss-open-course-wrap').classList.toggle('hidden', role !== 'boss');
       document.getElementById('boss-discount-card').classList.toggle('hidden', role !== 'boss');
       document.getElementById('header-staff-btn')?.classList.toggle('hidden', role !== 'boss');
-      const rcWeekSel = document.getElementById('rollcall-week-mode');
-      if (rcWeekSel) {
-        rcWeekSel.classList.toggle('hidden', !isAdminOrBoss);
-        if (!isAdminOrBoss) {
-          state.rollCallWeekMode = 'upcoming';
-          rcWeekSel.value = 'upcoming';
-        }
-      }
+
 
       applyBranchTheme();
 
@@ -2424,6 +2437,99 @@
       renderHolidayMiniCalendar();
     }
 
+    let activeTermLeaveStudentId = null;
+    function getStudentFullTermDates(st) {
+      const slot = state.slots.find(s => s.id === st.defaultSlotId);
+      const weekdayMap = { '週日': 0, '週一': 1, '週二': 2, '週三': 3, '週四': 4, '週五': 5, '週六': 6 };
+      const startBase = st.startDate ? new Date(st.startDate + 'T00:00:00') : new Date();
+      const targetDow = slot && weekdayMap[slot.day] !== undefined ? weekdayMap[slot.day] : startBase.getDay();
+      const cursor = new Date(startBase.getFullYear(), startBase.getMonth(), startBase.getDate());
+      while (cursor.getDay() !== targetDow) cursor.setDate(cursor.getDate() + 1);
+      const holidaySet = new Set(state.holidays.map(h => h.date));
+      const preLeaves = Array.isArray(st.preLeaves) ? st.preLeaves : [];
+      const todayStr = formatDateStr(new Date());
+      const dates = [];
+      let guard = 0;
+      while (dates.length < 8 && guard < 80) {
+        const ds = formatDateStr(cursor);
+        if (!holidaySet.has(ds)) {
+          dates.push({
+            index: dates.length + 1,
+            date: ds,
+            weekday: WEEKDAYS[cursor.getDay() === 0 ? 6 : cursor.getDay() - 1] || '',
+            isPast: ds < todayStr,
+            isToday: ds === todayStr,
+            isLeft: preLeaves.includes(ds)
+          });
+        }
+        cursor.setDate(cursor.getDate() + 7);
+        guard++;
+      }
+      return { dates, slot };
+    }
+
+    function openStudentTermLeaveModal(studentId) {
+      const st = state.students.find(s => s.id === studentId);
+      if (!st) return;
+      activeTermLeaveStudentId = st.id;
+      const branchName = BRANCHES[st.branch]?.name || '';
+      const { dates, slot } = getStudentFullTermDates(st);
+      document.getElementById('stl-modal-title').textContent = `${st.name}｜整期課表與請假管理`;
+      document.getElementById('stl-modal-sub').textContent = `${branchName} ・ ${st.courseName}${slot ? `（${slot.day} ${slot.time}）` : ''} ・ 第 ${st.term} 期 ・ 待補課額度：${st.pendingMakeup} 堂`;
+
+      const listEl = document.getElementById('stl-modal-list');
+      listEl.innerHTML = dates.map(item => {
+        const badge = item.isLeft
+          ? '<span class="px-2 py-0.5 rounded-full bg-[#C87D55]/15 text-[#C87D55] text-[10px] font-bold">已請假</span>'
+          : (item.isToday
+              ? '<span class="px-2 py-0.5 rounded-full bg-[#4A6B53]/15 text-[#3A5642] text-[10px] font-bold">今日</span>'
+              : (item.isPast
+                  ? '<span class="px-2 py-0.5 rounded-full bg-black/5 text-[#5A635C] text-[10px] font-semibold">已過期</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-[#FAF7F2] border theme-border text-[#5A635C] text-[10px]">排課</span>'));
+        return `
+          <div class="p-3 rounded-2xl bg-[#FAF7F2] border ${item.isLeft ? 'border-[#C87D55]/50' : 'theme-border'} flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs sm:text-sm font-bold text-[#242B26]">第 ${item.index} 堂｜${item.date}（${item.weekday}）</span>
+                ${badge}
+              </div>
+              <div class="text-[11px] text-[#5A635C] mt-0.5">${slot ? `${slot.time} ・ ${slot.name}` : st.courseName}</div>
+            </div>
+            <button type="button" data-stl-date="${item.date}" class="stl-toggle-leave-btn px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors ${item.isLeft ? 'bg-[#C87D55]/15 text-[#C87D55] hover:bg-[#C87D55]/25' : 'bg-white border theme-border text-[#242B26] hover:bg-[#C87D55]/10'}">
+              ${item.isLeft ? '取消請假 (額度-1)' : '登記請假 (補課+1)'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.stl-toggle-leave-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ds = btn.getAttribute('data-stl-date');
+          if (!Array.isArray(st.preLeaves)) st.preLeaves = [];
+          const idx = st.preLeaves.indexOf(ds);
+          const rcKey = slot ? `${slot.id}_${st.id}` : '';
+          if (idx >= 0) {
+            st.preLeaves.splice(idx, 1);
+            st.pendingMakeup = Math.max(0, Number(st.pendingMakeup || 0) - 1);
+            if (rcKey && state.rollCallRecords[rcKey] === 'leave') delete state.rollCallRecords[rcKey];
+            showToast(`已取消 ${st.name} ${ds} 請假（待補課額度 -1）`);
+          } else {
+            st.preLeaves.push(ds);
+            st.pendingMakeup = Number(st.pendingMakeup || 0) + 1;
+            showToast(`已為 ${st.name} 登記 ${ds} 請假（待補課額度 +1）`, 'warn');
+          }
+          saveCloudState();
+          renderStudents();
+          renderAttendance();
+          renderStudentPortal();
+          openStudentTermLeaveModal(st.id);
+        });
+      });
+
+      document.getElementById('student-term-leave-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function populateRollCallSelect() {
       const sel = document.getElementById('rollcall-slot-select');
       const slots = getRollCallVisibleSlots();
@@ -2436,16 +2542,11 @@
       const now = new Date();
       const todayCount = slots.filter(s => s.day === todayDay).length;
       const todayBadgeEl = document.getElementById('rollcall-today-badge');
-      const isLastWeekMode = state.rollCallWeekMode === 'last_week' && (state.role === 'boss' || state.role === 'admin_huwei' || state.role === 'admin_xiluo');
       if (todayBadgeEl) {
         const todayMD = `${now.getMonth() + 1}月${now.getDate()}日`;
-        if (isLastWeekMode) {
-          todayBadgeEl.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCE2B8] text-[#8A5A19] text-[11px] font-bold">🛠️ 上週點名修正模式（今日 ${todayMD}）</span>`;
-        } else {
-          todayBadgeEl.innerHTML = todayCount > 0
-            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C87D55]/15 text-[#C87D55] text-[11px] font-bold">🔔 今日（${todayMD} ${todayDay}）有 ${todayCount} 堂課</span>`
-            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF7F2] border theme-border text-[#5A635C] text-[11px] font-medium">📅 今日（${todayMD} ${todayDay}）無排課</span>`;
-        }
+        todayBadgeEl.innerHTML = todayCount > 0
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C87D55]/15 text-[#C87D55] text-[11px] font-bold">🔔 今日（${todayMD} ${todayDay}）有 ${todayCount} 堂課</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF7F2] border theme-border text-[#5A635C] text-[11px] font-medium">📅 今日（${todayMD} ${todayDay}）無排課</span>`;
       }
       const todayIdx = WEEKDAYS.indexOf(todayDay);
       const sortedSlots = [...slots].sort((a, b) => {
@@ -2456,10 +2557,9 @@
       sel.innerHTML = sortedSlots.map(s => {
         const dayIdx = WEEKDAYS.indexOf(s.day);
         const forwardDays = dayIdx >= 0 ? (dayIdx - todayIdx + 7) % 7 : 0;
-        const offsetDays = isLastWeekMode ? (forwardDays - 7) : forwardDays;
-        const slotDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
+        const slotDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + forwardDays);
         const datePrefix = `${slotDate.getMonth() + 1}月${slotDate.getDate()}日 `;
-        const todayTag = (!isLastWeekMode && s.day === todayDay) ? '🔔【今日】' : (isLastWeekMode ? '【上週】' : '');
+        const todayTag = s.day === todayDay ? '🔔【今日】' : '';
         return `<option value="${s.id}">${todayTag}${datePrefix}${s.day} ${s.time}｜${s.name}（${s.teacher}・NT$${s.price}）</option>`;
       }).join('');
       if (slots.some(s => s.id === state.activeSlotId)) sel.value = state.activeSlotId;
@@ -2475,6 +2575,8 @@
       if (!slot) {
         const todayDay = getTodayWeekday();
         document.getElementById('rollcall-slot-summary').innerHTML = '';
+        const emptyAdminBar = document.getElementById('rollcall-admin-enrolled-bar');
+        if (emptyAdminBar) emptyAdminBar.classList.add('hidden');
         document.getElementById('rollcall-student-list').innerHTML = `<div class="p-6 rounded-2xl bg-[#FAF7F2] border theme-border text-center text-sm text-[#5A635C]">${state.role === 'teacher' ? `${state.loggedInUser} 老師今日（${todayDay}）於本分校無排課，可切換分校確認。` : '本分校目前無可點名課程。'}</div>`;
         document.getElementById('makeup-checkin-list').innerHTML = '';
         document.getElementById('rollcall-makeup-cap-note').textContent = '無排課時段';
@@ -2485,9 +2587,7 @@
       const todayIdxRc = WEEKDAYS.indexOf(getTodayWeekday());
       const slotDayIdx = WEEKDAYS.indexOf(slot.day);
       const forwardDaysRc = slotDayIdx >= 0 ? (slotDayIdx - todayIdxRc + 7) % 7 : 0;
-      const isLastWeekRc = state.rollCallWeekMode === 'last_week' && (state.role === 'boss' || state.role === 'admin_huwei' || state.role === 'admin_xiluo');
-      const offsetDaysRc = isLastWeekRc ? (forwardDaysRc - 7) : forwardDaysRc;
-      const activeSlotDateObj = new Date(nowRc.getFullYear(), nowRc.getMonth(), nowRc.getDate() + offsetDaysRc);
+      const activeSlotDateObj = new Date(nowRc.getFullYear(), nowRc.getMonth(), nowRc.getDate() + forwardDaysRc);
       const activeSlotDateStr = formatDateStr(activeSlotDateObj);
       const activeSlotMD = `${activeSlotDateObj.getMonth() + 1}/${activeSlotDateObj.getDate()}`;
 
@@ -2519,6 +2619,34 @@
         </div>
       `;
       document.getElementById('rollcall-makeup-cap-note').textContent = `本堂補課名額：已預約 ${makeupHere.length} / 上限 ${slot.makeupCap} 人`;
+
+      const adminBar = document.getElementById('rollcall-admin-enrolled-bar');
+      const isAdminOrBossRc = state.role === 'boss' || state.role === 'admin_huwei' || state.role === 'admin_xiluo';
+      if (adminBar) {
+        if (!isAdminOrBossRc) {
+          adminBar.classList.add('hidden');
+          adminBar.innerHTML = '';
+        } else {
+          adminBar.classList.remove('hidden');
+          if (enrolledStudents.length === 0) {
+            adminBar.innerHTML = `<span class="font-semibold text-[#5A635C]">本班學員：</span><span class="text-[#5A635C]">此時段目前尚無在籍學員</span>`;
+          } else {
+            adminBar.innerHTML = `<span class="font-semibold text-[#5A635C]">本班學員（點擊修改整期請假）：</span>` + enrolledStudents.map(st => {
+              const leaveCnt = Array.isArray(st.preLeaves) ? st.preLeaves.length : 0;
+              return `<button type="button" data-open-term-leave="${st.id}" class="open-term-leave-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#FCE2B8]/60 border theme-border text-xs font-bold text-[#242B26] transition-colors">
+                <span>${st.name}</span>
+                ${leaveCnt > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-[#C87D55]/15 text-[#C87D55] text-[10px]">請假 ${leaveCnt}</span>` : ''}
+                <span class="text-[10px] text-[#5A635C]">▾</span>
+              </button>`;
+            }).join('');
+            adminBar.querySelectorAll('.open-term-leave-btn').forEach(btn => {
+              btn.addEventListener('click', () => {
+                openStudentTermLeaveModal(btn.getAttribute('data-open-term-leave'));
+              });
+            });
+          }
+        }
+      }
 
       const list = document.getElementById('rollcall-student-list');
       if (enrolledStudents.length === 0) {
@@ -3495,6 +3623,46 @@
       } catch (e) {}
     }
 
+    function applyRpcAuthSuccess(rpcData, pwd, silent = false) {
+      if (!rpcData || !rpcData.ok) return false;
+      const role = rpcData.role || 'student';
+      const userName = rpcData.userName || '';
+      state.isAuthenticated = true;
+      state.sessionPwd = pwd;
+      state.pendingSessionPwd = '';
+      try { sessionStorage.setItem('nice_day_session_pwd', pwd); } catch (e) {}
+      state.role = role;
+      state.loggedInUser = userName;
+      document.getElementById('login-gate-overlay')?.classList.add('hidden');
+      if (role === 'teacher') {
+        const todayDay = getTodayWeekday();
+        const hasTodayInCur = state.slots.some(s => !s.paused && s.branch === state.branch && s.day === todayDay && s.teacher === userName);
+        if (!hasTodayInCur) {
+          const otherSlot = state.slots.find(s => !s.paused && s.day === todayDay && s.teacher === userName);
+          if (otherSlot) state.branch = otherSlot.branch;
+        }
+        applyRolePermissions();
+        if (!silent) showToast(`老師「${userName}」登入成功，已顯示今日課程`);
+      } else if (role === 'student') {
+        const stObj = state.students.find(s => s.id === rpcData.studentId) || state.students[0];
+        if (stObj) {
+          state.activeStudentId = stObj.id;
+          state.branch = stObj.branch;
+          state.loggedInUser = stObj.name;
+        } else if (rpcData.branch) {
+          state.branch = rpcData.branch;
+        }
+        applyRolePermissions();
+        if (!silent) showToast(`學員「${state.loggedInUser}」登入成功`);
+      } else {
+        if (rpcData.branch && rpcData.branch !== 'all') state.branch = rpcData.branch;
+        applyRolePermissions();
+        const roleLabel = role === 'boss' ? '老闆' : (role === 'admin_xiluo' ? '西螺行政' : '虎尾行政');
+        if (!silent) showToast(`${roleLabel}「${userName}」登入成功`);
+      }
+      return true;
+    }
+
     async function loadFromSupabase() {
       const dot = document.getElementById('sync-dot');
       const txt = document.getElementById('sync-status-text');
@@ -3516,7 +3684,7 @@
               renderDiscounts();
               renderHolidays();
               applyBranchTheme();
-              authenticateByPassword(activePwd, true);
+              applyRpcAuthSuccess(rpcRes.data, activePwd, true);
               if (dot && txt) {
                 dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
                 txt.textContent = 'Supabase 已連線';
@@ -4349,7 +4517,7 @@
             state.rpcActive = true;
             if (rpcRes.data && rpcRes.data.ok && rpcRes.data.payload) {
               applyLoadedPayload(rpcRes.data.payload);
-              if (authenticateByPassword(pwd)) {
+              if (applyRpcAuthSuccess(rpcRes.data, pwd, false)) {
                 gateErr.classList.add('hidden');
                 e.target.reset();
                 const dot = document.getElementById('sync-dot');
@@ -4391,9 +4559,27 @@
 
       // Always require password on fresh page load
 
-      document.getElementById('qr-login-form').addEventListener('submit', (e) => {
+      document.getElementById('qr-login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const pwd = document.getElementById('qr-password-input').value.trim();
+        if (!pwd) return;
+        try {
+          const rpcRes = await callSupabaseRpc('nd_login', { p_pwd: pwd });
+          if (!rpcRes.notInstalled) {
+            state.rpcActive = true;
+            if (rpcRes.data && rpcRes.data.ok && rpcRes.data.payload) {
+              applyLoadedPayload(rpcRes.data.payload);
+              if (applyRpcAuthSuccess(rpcRes.data, pwd, false)) {
+                qrModal.classList.add('hidden');
+                e.target.reset();
+                return;
+              }
+            } else if (rpcRes.data && rpcRes.data.ok === false) {
+              showToast('查無此密碼，請輸入「姓名＋手機末3碼」', 'warn');
+              return;
+            }
+          }
+        } catch (err) {}
         if (authenticateByPassword(pwd)) {
           qrModal.classList.add('hidden');
           e.target.reset();
@@ -4641,10 +4827,11 @@
         showToast(`已新增員工「${name}」（密碼：${name}${last3}）`);
       });
 
-      document.getElementById('rollcall-week-mode')?.addEventListener('change', (e) => {
-        state.rollCallWeekMode = e.target.value;
-        populateRollCallSelect();
-        renderAttendance();
+      const stlModal = document.getElementById('student-term-leave-modal');
+      document.getElementById('close-stl-modal')?.addEventListener('click', () => stlModal.classList.add('hidden'));
+      document.getElementById('confirm-close-stl-btn')?.addEventListener('click', () => stlModal.classList.add('hidden'));
+      stlModal?.addEventListener('click', (e) => {
+        if (e.target === stlModal) stlModal.classList.add('hidden');
       });
 
       window.addEventListener('online', () => {
