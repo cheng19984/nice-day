@@ -493,6 +493,11 @@
             </div>
             <form id="boss-discount-form" class="flex flex-col sm:flex-row gap-3">
               <input id="discount-name-input" type="text" required placeholder="優惠名稱（例如：雙人同行、週年慶優惠）" class="flex-1 rounded-xl border theme-border bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:outline-none" />
+              <select id="discount-branch-input" class="sm:w-32 rounded-xl border theme-border bg-[#FAF7F2] px-3 py-2.5 text-sm focus:outline-none">
+                <option value="all">全部分校</option>
+                <option value="huwei">僅虎尾</option>
+                <option value="xiluo">僅西螺</option>
+              </select>
               <input id="discount-rate-input" type="number" step="0.01" min="0.1" max="0.99" required placeholder="折扣數（例如 0.85 代表 85 折）" class="sm:w-56 rounded-xl border theme-border bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:outline-none" />
               <button type="submit" class="px-5 py-2.5 rounded-xl theme-btn-primary text-sm font-semibold whitespace-nowrap">
                 新增優惠
@@ -3845,6 +3850,11 @@
           return `
             <div class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#FAF7F2] border-2 border-[#B48A8A] text-xs">
               <input type="text" data-edit-disc-name="${d.id}" value="${d.name}" class="w-32 rounded-lg border theme-border bg-white px-2 py-1 text-xs font-medium text-[#242B26] focus:outline-none" />
+              <select data-edit-disc-branch="${d.id}" class="rounded-lg border theme-border bg-white px-2 py-1 text-xs font-medium text-[#242B26] focus:outline-none">
+                <option value="all" ${!d.branch || d.branch === 'all' ? 'selected' : ''}>全部分校</option>
+                <option value="huwei" ${d.branch === 'huwei' ? 'selected' : ''}>僅虎尾</option>
+                <option value="xiluo" ${d.branch === 'xiluo' ? 'selected' : ''}>僅西螺</option>
+              </select>
               <input type="number" step="0.01" min="0.1" max="0.99" data-edit-disc-rate="${d.id}" value="${d.rate}" class="w-20 rounded-lg border theme-border bg-white px-2 py-1 text-xs font-medium text-[#242B26] focus:outline-none" />
               <button type="button" data-save-disc="${d.id}" class="save-disc-btn px-2.5 py-1 rounded-lg theme-btn-primary text-[11px] font-semibold">儲存</button>
               <button type="button" class="cancel-disc-btn px-2 py-1 rounded-lg bg-white border theme-border text-[#5A635C] text-[11px] font-semibold hover:bg-black/5">取消</button>
@@ -3854,6 +3864,7 @@
         return `
           <span class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#FAF7F2] theme-border text-[#242B26] font-medium border text-xs">
             <span>${d.name} (${d.rate === 1 ? '原價' : Math.round(d.rate * 100) + '折'})</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-white border theme-border text-[#5A635C]">${d.branch === 'huwei' ? '僅虎尾' : (d.branch === 'xiluo' ? '僅西螺' : '全部分校')}</span>
             <button type="button" data-edit-disc="${d.id}" class="edit-disc-btn px-2 py-0.5 rounded-full bg-white border theme-border text-[11px] font-semibold text-[#242B26] hover:bg-black/5">編輯</button>
             <button type="button" data-del-disc="${d.id}" class="del-disc-btn px-2 py-0.5 rounded-full bg-white border theme-border text-[11px] font-semibold text-[#9C4D25] hover:bg-[#C87D55]/15">刪除</button>
           </span>
@@ -3882,12 +3893,14 @@
           const disc = state.discounts.find(x => x.id === id);
           if (!disc) return;
           const newName = (tags.querySelector(`[data-edit-disc-name="${id}"]`)?.value || '').trim();
+          const newBranch = tags.querySelector(`[data-edit-disc-branch="${id}"]`)?.value || 'all';
           const newRate = Number(tags.querySelector(`[data-edit-disc-rate="${id}"]`)?.value);
           if (!newName || Number.isNaN(newRate) || newRate < 0.1 || newRate >= 1) {
             showToast('請輸入有效優惠名稱與折扣數（0.10 ~ 0.99）', 'warn');
             return;
           }
           disc.name = newName;
+          disc.branch = newBranch === 'all' ? '' : newBranch;
           disc.rate = newRate;
           state.students.forEach(st => {
             const ids = getStudentDiscountIds(st);
@@ -5663,9 +5676,10 @@
       document.getElementById('boss-discount-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('discount-name-input').value.trim();
+        const branch = document.getElementById('discount-branch-input')?.value || 'all';
         const rate = Number(document.getElementById('discount-rate-input').value);
         if (!name || isNaN(rate) || rate <= 0 || rate >= 1) return;
-        state.discounts.push({ id: 'd_' + Date.now(), name, rate });
+        state.discounts.push({ id: 'd_' + Date.now(), name, rate, branch: branch === 'all' ? '' : branch });
         e.target.reset();
         saveCloudState();
         renderDiscounts();
