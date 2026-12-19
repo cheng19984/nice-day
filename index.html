@@ -548,6 +548,7 @@
                   ＋ 新增組合方案
                 </button>
               </form>
+              <div id="custom-bundle-list" class="space-y-2 pt-2"></div>
             </div>
           </div>
 
@@ -3827,7 +3828,7 @@
 
       const tags = document.getElementById('discount-tags-list');
       const curBrTag = state.branch === 'all' ? 'huwei' : state.branch;
-      const editableDiscounts = state.discounts.filter(d => d.id !== 'd_none' && (!d.branch || d.branch === curBrTag));
+      const editableDiscounts = state.discounts.filter(d => d.id !== 'd_none' && !d.isCustomBundle && (!d.branch || d.branch === curBrTag));
       if (editableDiscounts.length === 0) {
         tags.innerHTML = `<span class="text-xs text-[#5A635C]">目前尚無自訂優惠折扣。</span>`;
         return;
@@ -3932,6 +3933,169 @@
           showToast(`已刪除優惠「${target ? target.name : ''}」`);
         });
       });
+
+      const bundleListEl = document.getElementById('custom-bundle-list');
+      if (bundleListEl) {
+        const allBundles = state.discounts.filter(d => d.isCustomBundle);
+        const typeLabelMap = { single: '一週一堂', dual: '一週兩堂（A/B）', triple: '一週三堂（A/B/C）' };
+        const brLabelMap = { all: '全部分校', huwei: '僅虎尾', xiluo: '僅西螺' };
+        if (allBundles.length === 0) {
+          bundleListEl.innerHTML = `<div class="text-xs text-[#5A635C] bg-[#FAF7F2] border theme-border rounded-xl px-3 py-2">目前尚無自訂組合方案，可於上方表單新增。</div>`;
+        } else {
+          bundleListEl.innerHTML = allBundles.map(b => {
+            const bBr = b.branch || 'all';
+            const bType = b.bundleType || 'dual';
+            const bWeeks = Number(b.weeksPerTerm) || 4;
+            const bClasses = Number(b.totalClasses) || 8;
+            const bRate = Number(b.rate) || 1;
+            const bGift = Number(b.bonusGift) || 0;
+            if (state.editingBundleId === b.id) {
+              return `
+                <div class="p-3 rounded-2xl bg-[#FAF7F2] border-2 border-[#4A6B53]/50 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end text-xs">
+                  <div class="sm:col-span-4">
+                    <label class="block text-[10px] font-medium text-[#5A635C] mb-0.5">方案名稱</label>
+                    <input type="text" data-eb-name="${b.id}" value="${b.name}" class="w-full rounded-lg border theme-border bg-white px-2.5 py-1.5 text-xs focus:outline-none" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-medium text-[#5A635C] mb-0.5">適用分校</label>
+                    <select data-eb-branch="${b.id}" class="w-full rounded-lg border theme-border bg-white px-2 py-1.5 text-xs focus:outline-none">
+                      <option value="all" ${bBr === 'all' ? 'selected' : ''}>全部分校</option>
+                      <option value="huwei" ${bBr === 'huwei' ? 'selected' : ''}>僅虎尾</option>
+                      <option value="xiluo" ${bBr === 'xiluo' ? 'selected' : ''}>僅西螺</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-medium text-[#5A635C] mb-0.5">上課結構</label>
+                    <select data-eb-type="${b.id}" class="w-full rounded-lg border theme-border bg-white px-2 py-1.5 text-xs focus:outline-none">
+                      <option value="single" ${bType === 'single' ? 'selected' : ''}>一週一堂</option>
+                      <option value="dual" ${bType === 'dual' ? 'selected' : ''}>一週兩堂（A/B）</option>
+                      <option value="triple" ${bType === 'triple' ? 'selected' : ''}>一週三堂（A/B/C）</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label class="block text-[10px] font-medium text-[#5A635C] mb-0.5">週數</label>
+                    <input type="number" min="1" max="52" data-eb-weeks="${b.id}" value="${bWeeks}" class="w-full rounded-lg border theme-border bg-white px-2 py-1.5 text-xs focus:outline-none" />
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label class="block text-[10px] font-medium text-[#5A635C] mb-0.5">總堂數</label>
+                    <input type="number" min="1" max="100" data-eb-classes="${b.id}" value="${bClasses}" class="w-full rounded-lg border theme-border bg-white px-2 py-1.5 text-xs focus:outline-none" />
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label class="block text-[10px] font-medium text-[#5A635C] mb-0.5">折數</label>
+                    <input type="number" step="0.01" min="0.1" max="1" data-eb-rate="${b.id}" value="${bRate}" class="w-full rounded-lg border theme-border bg-white px-2 py-1.5 text-xs focus:outline-none" />
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label class="block text-[10px] font-medium text-[#5A635C] mb-0.5">贈課</label>
+                    <input type="number" min="0" max="10" data-eb-gift="${b.id}" value="${bGift}" class="w-full rounded-lg border theme-border bg-white px-2 py-1.5 text-xs focus:outline-none" />
+                  </div>
+                  <div class="sm:col-span-12 flex items-center justify-end gap-2 pt-1">
+                    <button type="button" class="cancel-bundle-btn px-3 py-1 rounded-lg bg-white border theme-border text-[#5A635C] text-[11px] font-semibold hover:bg-black/5">取消</button>
+                    <button type="button" data-save-bundle="${b.id}" class="save-bundle-btn px-3 py-1 rounded-lg bg-[#4A6B53] hover:bg-[#3A5642] text-white text-[11px] font-semibold">儲存調整</button>
+                  </div>
+                </div>
+              `;
+            }
+            const rateTxt = bRate >= 1 ? '原價' : `${Math.round(bRate * 100)}折`;
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FAF7F2] border theme-border text-xs">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="font-bold text-[#242B26] flex items-center gap-1.5 flex-wrap">
+                    <span>${b.name}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border theme-border text-[#5A635C]">${brLabelMap[bBr] || bBr}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#4A6B53]/12 text-[#3A5642]">${typeLabelMap[bType] || bType}</span>
+                  </div>
+                  <div class="text-[11px] text-[#5A635C]">${bWeeks} 週共 ${bClasses} 堂 ・ ${rateTxt}${bGift > 0 ? ` ・ 贈 ${bGift} 堂` : ''}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-edit-bundle="${b.id}" class="edit-bundle-btn px-2.5 py-1 rounded-lg bg-white border theme-border text-[11px] font-semibold text-[#242B26] hover:bg-black/5">編輯</button>
+                  <button type="button" data-del-bundle="${b.id}" class="del-bundle-btn px-2.5 py-1 rounded-lg bg-white border border-[#C87D55]/50 text-[11px] font-semibold text-[#9C4D25] hover:bg-[#C87D55]/15">刪除</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          bundleListEl.querySelectorAll('.edit-bundle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (state.role !== 'boss') return;
+              state.editingBundleId = btn.getAttribute('data-edit-bundle');
+              renderDiscounts();
+            });
+          });
+          bundleListEl.querySelectorAll('.cancel-bundle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.editingBundleId = null;
+              renderDiscounts();
+            });
+          });
+          bundleListEl.querySelectorAll('.save-bundle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (state.role !== 'boss') return;
+              const id = btn.getAttribute('data-save-bundle');
+              const b = state.discounts.find(x => x.id === id);
+              if (!b) return;
+              const nName = (bundleListEl.querySelector(`[data-eb-name="${id}"]`)?.value || '').trim();
+              const nBr = bundleListEl.querySelector(`[data-eb-branch="${id}"]`)?.value || 'all';
+              const nType = bundleListEl.querySelector(`[data-eb-type="${id}"]`)?.value || 'dual';
+              const nWeeks = Number(bundleListEl.querySelector(`[data-eb-weeks="${id}"]`)?.value || 4);
+              const nClasses = Number(bundleListEl.querySelector(`[data-eb-classes="${id}"]`)?.value || 8);
+              const nRate = Number(bundleListEl.querySelector(`[data-eb-rate="${id}"]`)?.value || 1);
+              const nGift = Number(bundleListEl.querySelector(`[data-eb-gift="${id}"]`)?.value || 0);
+              if (!nName || Number.isNaN(nRate) || nRate < 0.1 || nRate > 1) {
+                showToast('請輸入有效方案名稱與折數（0.10 ~ 1.00）', 'warn');
+                return;
+              }
+              b.name = nName;
+              b.branch = nBr === 'all' ? '' : nBr;
+              b.bundleType = nType;
+              b.weeksPerTerm = Math.max(1, nWeeks);
+              b.totalClasses = Math.max(1, nClasses);
+              b.rate = nRate;
+              b.bonusGift = Math.max(0, nGift);
+              state.students.forEach(st => {
+                if (getStudentDiscountIds(st).includes(id)) st.tuition = calcStudentTuitionTotal(st);
+              });
+              state.editingBundleId = null;
+              saveCloudState();
+              renderDiscounts();
+              renderStudents();
+              updateTuitionCalculator();
+              showToast(`已更新組合方案「${nName}」`);
+            });
+          });
+          bundleListEl.querySelectorAll('.del-bundle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (state.role !== 'boss') return;
+              const id = btn.getAttribute('data-del-bundle');
+              if (btn.getAttribute('data-confirm') !== '1') {
+                btn.setAttribute('data-confirm', '1');
+                btn.textContent = '確定刪除?';
+                btn.classList.add('bg-[#C87D55]', 'text-white');
+                setTimeout(() => {
+                  if (btn.isConnected && btn.getAttribute('data-confirm') === '1') {
+                    btn.removeAttribute('data-confirm');
+                    btn.textContent = '刪除';
+                    btn.classList.remove('bg-[#C87D55]', 'text-white');
+                  }
+                }, 3000);
+                return;
+              }
+              const target = state.discounts.find(x => x.id === id);
+              state.discounts = state.discounts.filter(x => x.id !== id);
+              state.students.forEach(st => {
+                const ids = getStudentDiscountIds(st).filter(x => x !== id);
+                st.discountIds = ids;
+                st.discountId = ids[0] || 'd_none';
+              });
+              saveCloudState();
+              renderDiscounts();
+              renderStudents();
+              updateTuitionCalculator();
+              showToast(`已刪除組合方案「${target ? target.name : ''}」`);
+            });
+          });
+        }
+      }
+
     }
 
     function populateStudentPresetSelect() {
