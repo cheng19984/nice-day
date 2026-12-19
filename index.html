@@ -3828,7 +3828,7 @@
 
       const tags = document.getElementById('discount-tags-list');
       const curBrTag = state.branch === 'all' ? 'huwei' : state.branch;
-      const editableDiscounts = state.discounts.filter(d => d.id !== 'd_none' && !d.isCustomBundle && (!d.branch || d.branch === curBrTag));
+      const editableDiscounts = state.discounts.filter(d => d.id !== 'd_none' && !d.isCustomBundle && !d.dualMode && (!d.branch || d.branch === curBrTag));
       if (editableDiscounts.length === 0) {
         tags.innerHTML = `<span class="text-xs text-[#5A635C]">目前尚無自訂優惠折扣。</span>`;
         return;
@@ -3936,19 +3936,19 @@
 
       const bundleListEl = document.getElementById('custom-bundle-list');
       if (bundleListEl) {
-        const allBundles = state.discounts.filter(d => d.isCustomBundle);
+        const allBundles = state.discounts.filter(d => d.isCustomBundle || d.dualMode);
         const typeLabelMap = { single: '一週一堂', dual: '一週兩堂（A/B）', triple: '一週三堂（A/B/C）' };
         const brLabelMap = { all: '全部分校', huwei: '僅虎尾', xiluo: '僅西螺' };
         if (allBundles.length === 0) {
           bundleListEl.innerHTML = `<div class="text-xs text-[#5A635C] bg-[#FAF7F2] border theme-border rounded-xl px-3 py-2">目前尚無自訂組合方案，可於上方表單新增。</div>`;
         } else {
           bundleListEl.innerHTML = allBundles.map(b => {
-            const bBr = b.branch || 'all';
+            const bBr = b.branch || (b.dualMode ? 'huwei' : 'all');
             const bType = b.bundleType || 'dual';
-            const bWeeks = Number(b.weeksPerTerm) || 4;
-            const bClasses = Number(b.totalClasses) || 8;
+            const bWeeks = Number(b.weeksPerTerm) || (b.dualMode === 'floor10' ? 5 : 4);
+            const bClasses = Number(b.totalClasses) || (b.dualMode === 'floor10' ? 10 : 8);
             const bRate = Number(b.rate) || 1;
-            const bGift = Number(b.bonusGift) || 0;
+            const bGift = Number(b.bonusGift !== undefined ? b.bonusGift : (b.dualMode === 'floor10' ? 1 : 0));
             if (state.editingBundleId === b.id) {
               return `
                 <div class="p-3 rounded-2xl bg-[#FAF7F2] border-2 border-[#4A6B53]/50 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end text-xs">
