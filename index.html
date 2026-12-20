@@ -107,21 +107,15 @@
       <form id="login-gate-form" class="space-y-3.5">
         <div>
           <label for="gate-password-input" class="block text-xs font-semibold text-[#5A635C] mb-1.5">登入密碼</label>
-          <input id="gate-password-input" type="text" required autocomplete="off" placeholder="例如：老闆000、阿華111、彎彎333、林小美678" class="w-full rounded-xl border border-[#E8D9D6] bg-[#FAF7F2] px-4 py-3 text-base sm:text-sm font-bold text-[#242B26] focus:outline-none focus:border-[#B48A8A]" />
+          <input id="gate-password-input" type="text" required autocomplete="off" placeholder="姓名＋手機末三碼" class="w-full rounded-xl border border-[#E8D9D6] bg-[#FAF7F2] px-4 py-3 text-base sm:text-sm font-bold text-[#242B26] focus:outline-none focus:border-[#B48A8A]" />
         </div>
         <div id="gate-error-msg" class="hidden p-2.5 rounded-xl bg-[#C87D55]/15 border border-[#C87D55]/40 text-xs text-[#9C4D25] font-semibold"></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#B48A8A] hover:bg-[#946A6A] text-white text-sm font-semibold transition-colors">
           登入系統
         </button>
       </form>
+      <p class="text-center text-xs text-[#5A635C]">範例：葉大雄 09123456789，密碼＝<span class="font-semibold text-[#242B26]">葉大雄789</span></p>
 
-      <div class="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8D9D6] text-[11px] text-[#5A635C] space-y-1">
-        <div class="font-bold text-[#242B26]">密碼規則：姓名 ＋ 手機末 3 碼</div>
-        <div>・老闆：全部分校管理權限（預設 <span class="font-semibold text-[#242B26]">老闆000</span>）</div>
-        <div>・行政：虎尾 / 西螺單一分校管理（例：<span class="font-semibold text-[#242B26]">小美222</span>、<span class="font-semibold text-[#242B26]">阿華111</span>）</div>
-        <div>・老師：僅顯示今日個人授課點名（例：<span class="font-semibold text-[#242B26]">彎彎333</span>）</div>
-        <div>・學員：個人請假、補課與繳費查詢（例：<span class="font-semibold text-[#242B26]">林小美678</span>）</div>
-      </div>
     </div>
   </div>
 
@@ -6837,7 +6831,7 @@
                 return;
               }
             } else if (rpcRes.data && rpcRes.data.ok === false) {
-              gateErr.textContent = '密碼錯誤，請輸入正確的「姓名＋手機末 3 碼」（例：老闆000、阿華111、彎彎333、林小美678）';
+              gateErr.textContent = '密碼錯誤，請輸入正確的「姓名＋手機末三碼」';
               gateErr.classList.remove('hidden');
               return;
             }
@@ -6847,7 +6841,7 @@
           gateErr.classList.add('hidden');
           e.target.reset();
         } else {
-          gateErr.textContent = '密碼錯誤，請輸入正確的「姓名＋手機末 3 碼」（例：老闆000、阿華111、彎彎333、林小美678）';
+          gateErr.textContent = '密碼錯誤，請輸入正確的「姓名＋手機末三碼」';
           gateErr.classList.remove('hidden');
         }
       });
