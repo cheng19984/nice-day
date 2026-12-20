@@ -5314,6 +5314,8 @@
       return { data };
     }
 
+    let lastCloudUpdatedAt = null;
+
     async function syncToSupabase() {
       const dot = document.getElementById('sync-dot');
       const txt = document.getElementById('sync-status-text');
@@ -5328,15 +5330,25 @@
       };
       try {
         if (state.sessionPwd && (state.role === 'boss' || state.role === 'admin_huwei' || state.role === 'admin_xiluo')) {
-          const rpcRes = await callSupabaseRpc('nd_save_state', { p_pwd: state.sessionPwd, p_payload: payloadObj });
+          const rpcArgs = { p_pwd: state.sessionPwd, p_payload: payloadObj };
+          if (lastCloudUpdatedAt) rpcArgs.p_expected_updated_at = lastCloudUpdatedAt;
+          const rpcRes = await callSupabaseRpc('nd_save_state', rpcArgs);
           if (!rpcRes.notInstalled) {
             if (rpcRes.data && rpcRes.data.ok) {
               state.rpcActive = true;
               state.hasUnsyncedLocalChanges = false;
+              if (rpcRes.data.updatedAt) lastCloudUpdatedAt = rpcRes.data.updatedAt;
               if (dot && txt) {
                 dot.className = 'w-2 h-2 rounded-full bg-[#4A6B53]';
                 txt.textContent = 'Supabase 已同步';
               }
+            } else if (rpcRes.data && rpcRes.data.reason === 'conflict') {
+              state.hasUnsyncedLocalChanges = true;
+              if (dot && txt) {
+                dot.className = 'w-2 h-2 rounded-full bg-[#C87D55]';
+                txt.textContent = '資料已更新，請重新整理';
+              }
+              showToast('剛有其他同仁更新資料，為避免覆蓋已暫停儲存，請重新整理取得最新資料後再操作', 'warn');
             } else {
               state.hasUnsyncedLocalChanges = true;
               if (dot && txt) {
@@ -5459,6 +5471,7 @@
           if (!rpcRes.notInstalled) {
             state.rpcActive = true;
             if (rpcRes.data && rpcRes.data.ok && rpcRes.data.payload) {
+              if (rpcRes.data.updatedAt) lastCloudUpdatedAt = rpcRes.data.updatedAt;
               const p = rpcRes.data.payload;
               applyLoadedPayload(p);
               if (!(state.staff || []).some(sf => sf.role === 'boss')) {
@@ -6810,6 +6823,7 @@
           if (!rpcRes.notInstalled) {
             state.rpcActive = true;
             if (rpcRes.data && rpcRes.data.ok && rpcRes.data.payload) {
+              if (rpcRes.data.updatedAt) lastCloudUpdatedAt = rpcRes.data.updatedAt;
               applyLoadedPayload(rpcRes.data.payload);
               if (applyRpcAuthSuccess(rpcRes.data, pwd, false)) {
                 gateErr.classList.add('hidden');
@@ -6862,6 +6876,7 @@
           if (!rpcRes.notInstalled) {
             state.rpcActive = true;
             if (rpcRes.data && rpcRes.data.ok && rpcRes.data.payload) {
+              if (rpcRes.data.updatedAt) lastCloudUpdatedAt = rpcRes.data.updatedAt;
               applyLoadedPayload(rpcRes.data.payload);
               if (applyRpcAuthSuccess(rpcRes.data, pwd, false)) {
                 qrModal.classList.add('hidden');
