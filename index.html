@@ -1357,6 +1357,26 @@
     </div>
   </div>
 
+  <!-- Course Card Full-Term Bookings Modal -->
+  <div id="card-term-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border theme-border shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-[#435570]">課程卡整期預約</span>
+          <h3 id="card-term-modal-title" class="text-lg font-bold text-[#242B26] mt-0.5">學員姓名｜地板瑜珈自由選</h3>
+          <p id="card-term-modal-sub" class="text-xs text-[#5A635C] mt-1"></p>
+        </div>
+        <button id="close-card-term-modal" type="button" class="p-1.5 rounded-lg text-[#5A635C] hover:bg-black/5">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="card-term-modal-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      <div class="flex justify-end pt-2 border-t theme-border">
+        <button id="card-term-modal-done" type="button" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-semibold">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <!-- QR Code Mobile Login Modal (學員密碼＝姓名+手機末3碼) -->
   <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 border theme-border shadow-2xl space-y-3.5 text-center">
@@ -2670,20 +2690,32 @@
                       ? `<div class="flex flex-wrap gap-1 mt-1">${sortedCardBookings.map(g => {
                           const sl = state.slots.find(x => x.id === g.slotId);
                           const md = g.date ? `${Number(g.date.slice(5, 7))}/${Number(g.date.slice(8, 10))}` : '';
-                          return `<span class="inline-block text-[10px] font-semibold px-2 py-1 rounded bg-[#E4EBF5] text-[#435570] border border-[#C6D4E8] leading-snug">已約 ${md}${sl ? ` ${sl.day} ${sl.time} ${sl.name}` : ''}</span>`;
+                          const checkedIn = state.rollCallRecords[`${g.slotId}_card_${st.id}_${g.date}`] === 'present';
+                          return `<button type="button" data-rollcall-student="${st.id}" data-rollcall-slot="${g.slotId}" title="點此直接前往此堂課點名" class="goto-rollcall-btn inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded ${checkedIn ? 'bg-[#4A6B53]/15 text-[#3A5642] border-[#4A6B53]/35 hover:bg-[#4A6B53]/25' : 'bg-[#E4EBF5] text-[#435570] border-[#C6D4E8] hover:bg-[#D3DFEF]'} border leading-snug cursor-pointer transition-colors">已約 ${md}${sl ? ` ${sl.day} ${sl.time} ${sl.name}` : ''}${checkedIn ? ' ✓' : ''}</button>`;
                         }).join('')}</div>`
                       : `<div class="text-[10px] text-[#5A635C]/80 mt-0.5">尚未預約上課時段</div>`;
                     return `<div class="text-xs text-[#5A635C]">${branchTag}<span class="font-bold text-[#435570]">課程卡｜${targetCn}（限本人使用・不綁時間）</span> ・ <span class="whitespace-nowrap">第 ${st.term} 期（共8堂／8週內用完）</span></div>${bookingHtml}`;
                   }
+                  const myBookedMakeups = (state.makeupCheckins || [])
+                    .filter(m => m.studentId === st.id && m.slotId && !isCourseCardBookingEntry(m))
+                    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+                  const makeupJumpHtml = myBookedMakeups.length > 0
+                    ? `<div class="flex flex-wrap gap-1 mt-1">${myBookedMakeups.map(m => {
+                        const sl = state.slots.find(x => x.id === m.slotId);
+                        const md = m.date ? `${Number(m.date.slice(5, 7))}/${Number(m.date.slice(8, 10))}` : '';
+                        return `<button type="button" data-rollcall-student="${st.id}" data-rollcall-slot="${m.slotId}" title="點此直接前往此補課堂次點名" class="goto-rollcall-btn inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded bg-[#FCE2B8]/70 text-[#8A5A19] border border-[#E5C185] hover:bg-[#FCE2B8] leading-snug cursor-pointer transition-colors">補課 ${md}${sl ? ` ${sl.day} ${sl.time} ${sl.name}` : ''} →</button>`;
+                      }).join('')}</div>`
+                    : '';
                   if (stCfg.dualMode) {
                     const stSlot2 = state.slots.find(sl => sl.id === st.secondarySlotId);
                     const slot2Label = stSlot2 ? `（${stSlot2.day} ${stSlot2.time}）` : '';
                     return `
                       <div class="text-xs text-[#5A635C]">${branchTag}<span class="font-semibold text-[#242B26]">A：</span>${st.courseName}${slotLabel}</div>
                       <div class="text-xs text-[#5A635C]"><span class="font-semibold text-[#242B26]">B：</span>${st.courseName2 || '-'}${slot2Label} ・ <span class="whitespace-nowrap">第 ${st.term} 期（${stCfg.weeksPerTerm}週${stCfg.totalClasses}堂）</span></div>
+                      ${makeupJumpHtml}
                     `;
                   }
-                  return `<div class="text-xs text-[#5A635C]">${branchTag}${st.courseName}${slotLabel} ・ <span class="whitespace-nowrap">第 ${st.term} 期${isLoyal ? ' (9折)' : ''}</span></div>`;
+                  return `<div class="text-xs text-[#5A635C]">${branchTag}${st.courseName}${slotLabel} ・ <span class="whitespace-nowrap">第 ${st.term} 期${isLoyal ? ' (9折)' : ''}</span></div>${makeupJumpHtml}`;
                 })()}
               <div class="text-[11px] text-[#5A635C]">手機：${st.phone || '未填寫'}</div>
             </div>
@@ -3282,6 +3314,100 @@
       return { dates, slot };
     }
 
+    function openCourseCardTermModal(studentId) {
+      const st = state.students.find(s => s.id === studentId);
+      if (!st) return;
+      const modal = document.getElementById('card-term-modal');
+      const titleEl = document.getElementById('card-term-modal-title');
+      const subEl = document.getElementById('card-term-modal-sub');
+      const listEl = document.getElementById('card-term-modal-list');
+      if (!modal || !titleEl || !subEl || !listEl) return;
+
+      const cfg = getStudentTermConfig(st);
+      const sched = calculateStudentTermSchedule(st);
+      const rem = Math.max(0, cfg.totalClasses - Number(st.completed || 0));
+      const bookings = (state.makeupCheckins || [])
+        .filter(m => m.studentId === st.id && m.slotId)
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+      titleEl.textContent = `${st.name}｜課程卡整期預約`;
+      subEl.textContent = `已預約 ${bookings.length} / ${cfg.totalClasses} 堂 ・ 剩餘 ${rem} 堂 ・ 期限 ${sched.endDate || '-'}`;
+
+      if (bookings.length === 0) {
+        listEl.innerHTML = `<div class="p-5 text-center text-xs text-[#5A635C] bg-[#FAF7F2] rounded-xl border theme-border">目前尚未預約任何上課時段。</div>`;
+      } else {
+        listEl.innerHTML = bookings.map(b => {
+          const sl = state.slots.find(x => x.id === b.slotId);
+          const dateLabel = b.date ? (() => {
+            const bd = new Date(b.date + 'T00:00:00');
+            return `${bd.getMonth() + 1}/${bd.getDate()}（${WEEKDAYS[(bd.getDay() + 6) % 7]}）`;
+          })() : (sl ? sl.day : '');
+          const cardRcKey = `${b.slotId}_card_${st.id}_${b.date || ''}`;
+          const isCheckedIn = state.rollCallRecords[cardRcKey] === 'present';
+          return `
+            <div class="p-3 rounded-xl bg-[#FAF7F2] border ${isCheckedIn ? 'border-[#4A6B53]/50' : 'theme-border'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <div class="text-sm font-bold text-[#242B26]">${dateLabel} ${sl ? `${sl.time}・${sl.name}` : '已移除時段'}</div>
+                <div class="text-[11px] text-[#5A635C] mt-0.5">${sl ? `${sl.teacher} 老師` : ''}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isCheckedIn
+                  ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#4A6B53]/15 text-[#3A5642] border border-[#4A6B53]/30">已報到 ✓</span>
+                     <button type="button" data-ct-slot="${b.slotId}" data-ct-date="${b.date || ''}" data-ct-action="cancel" class="ct-rc-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#C87D55]/50 text-[#9C4D25] bg-white hover:bg-[#C87D55]/10">取消</button>`
+                  : `<button type="button" data-ct-slot="${b.slotId}" data-ct-date="${b.date || ''}" data-ct-action="checkin" class="ct-rc-btn px-3 py-1 rounded-lg text-[11px] font-semibold theme-btn-primary">報到</button>`}
+                ${sl ? `<button type="button" data-ct-jump="${b.slotId}" class="ct-jump-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border theme-border text-[#242B26] hover:bg-black/5">前往點名</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.ct-rc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-ct-slot');
+            const dt = btn.getAttribute('data-ct-date') || '';
+            const action = btn.getAttribute('data-ct-action');
+            const key = `${sid}_card_${st.id}_${dt}`;
+            if (action === 'cancel') {
+              delete state.rollCallRecords[key];
+              if (state.role === 'teacher' && state.rpcActive) {
+                sendTeacherActionRpc('rollcall', { slotId: sid, studentId: st.id, rcAction: 'none', date: dt, cardMode: true });
+                try { localStorage.setItem('nice_day_fitness_state_v1', JSON.stringify(state)); } catch (e) {}
+              } else {
+                saveCloudState();
+              }
+              showToast(`${st.name}（${dt}）已取消報到`, 'warn');
+            } else {
+              state.rollCallRecords[key] = 'present';
+              if (state.role === 'teacher' && state.rpcActive) {
+                sendTeacherActionRpc('rollcall', { slotId: sid, studentId: st.id, rcAction: 'present', date: dt, cardMode: true });
+                try { localStorage.setItem('nice_day_fitness_state_v1', JSON.stringify(state)); } catch (e) {}
+              } else {
+                saveCloudState();
+              }
+              showToast(`${st.name}（${dt}）已完成報到`);
+            }
+            renderStudents();
+            renderAttendance();
+            openCourseCardTermModal(st.id);
+          });
+        });
+
+        listEl.querySelectorAll('.ct-jump-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-ct-jump');
+            state.activeSlotId = sid;
+            const rcSel = document.getElementById('rollcall-slot-select');
+            if (rcSel) rcSel.value = sid;
+            modal.classList.add('hidden');
+            renderAttendance();
+          });
+        });
+      }
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function openStudentTermLeaveModal(studentId) {
       const st = state.students.find(s => s.id === studentId);
       if (!st) return;
@@ -3506,6 +3632,7 @@
         <div class="w-full flex flex-wrap gap-2 justify-start sm:justify-end">
           <span class="px-3 py-1.5 rounded-xl theme-soft-bg theme-accent-text">出席：<strong>${presentCount}</strong></span>
           <span class="px-3 py-1.5 rounded-xl bg-[#C87D55]/15 text-[#C87D55]">請假：<strong>${leaveCount}</strong></span>
+          <span class="px-3 py-1.5 rounded-xl bg-[#FCE2B8]/75 border border-[#E5C185] text-[#8A5A19] font-semibold">補課：<strong>${makeupHere.length} / ${effectiveMakeupCapRc} 人</strong>${releasedByLeave > 0 ? `<span class="text-[11px] opacity-85 ml-1">（含釋出 +${releasedByLeave}）</span>` : ''}</span>
         </div>
       `;
       document.getElementById('rollcall-makeup-cap-note').textContent = releasedByLeave > 0
@@ -3520,10 +3647,10 @@
           adminBar.innerHTML = '';
         } else {
           adminBar.classList.remove('hidden');
-          if (enrolledStudents.length === 0) {
+          if (enrolledStudents.length === 0 && bookedCardGroups.length === 0) {
             adminBar.innerHTML = `<span class="font-semibold text-[#5A635C]">本班學員：</span><span class="text-[#5A635C]">此時段目前尚無在籍學員</span>`;
           } else {
-            adminBar.innerHTML = `<span class="font-semibold text-[#5A635C]">本班學員（點擊修改整期請假）：</span>` + enrolledStudents.map(st => {
+            const regularChips = enrolledStudents.map(st => {
               const leaveCnt = Array.isArray(st.preLeaves) ? st.preLeaves.length : 0;
               return `<button type="button" data-open-term-leave="${st.id}" class="open-term-leave-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF7F2] hover:bg-[#FCE2B8]/60 border theme-border text-xs font-bold text-[#242B26] transition-colors">
                 <span>${st.name}</span>
@@ -3531,9 +3658,23 @@
                 <span class="text-[10px] text-[#5A635C]">▾</span>
               </button>`;
             }).join('');
+            const cardChips = bookedCardGroups.map(g => {
+              const totalBooked = (state.makeupCheckins || []).filter(m => m.studentId === g.st.id).length;
+              return `<button type="button" data-open-card-term="${g.st.id}" class="open-card-term-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E4EBF5] hover:bg-[#D3DFEF] border border-[#C6D4E8] text-xs font-bold text-[#435570] transition-colors">
+                <span>${g.st.name}</span>
+                <span class="px-1.5 py-0.2 rounded-full bg-white/80 text-[#435570] text-[10px]">課程卡${totalBooked > 0 ? ` ${totalBooked}` : ''}</span>
+                <span class="text-[10px] text-[#435570]/80">▾</span>
+              </button>`;
+            }).join('');
+            adminBar.innerHTML = `<span class="font-semibold text-[#5A635C]">本班學員（點擊查看整期請假／課程卡預約）：</span>` + regularChips + cardChips;
             adminBar.querySelectorAll('.open-term-leave-btn').forEach(btn => {
               btn.addEventListener('click', () => {
                 openStudentTermLeaveModal(btn.getAttribute('data-open-term-leave'));
+              });
+            });
+            adminBar.querySelectorAll('.open-card-term-btn').forEach(btn => {
+              btn.addEventListener('click', () => {
+                openCourseCardTermModal(btn.getAttribute('data-open-card-term'));
               });
             });
           }
@@ -6495,6 +6636,13 @@
         updateQrUrlForBranch();
         qrModal.classList.remove('hidden');
       });
+      const closeCardTermModal = () => document.getElementById('card-term-modal')?.classList.add('hidden');
+      document.getElementById('close-card-term-modal')?.addEventListener('click', closeCardTermModal);
+      document.getElementById('card-term-modal-done')?.addEventListener('click', closeCardTermModal);
+      document.getElementById('card-term-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'card-term-modal') closeCardTermModal();
+      });
+
       document.getElementById('close-qr-modal').addEventListener('click', () => qrModal.classList.add('hidden'));
       document.getElementById('copy-qr-url-btn')?.addEventListener('click', async () => {
         const urlText = qrUrlInput.value.trim();
