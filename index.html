@@ -483,14 +483,19 @@
             </div>
           </div>
 
-          <!-- Boss-only: Add Custom Discount -->
-          <div id="boss-discount-card" class="bg-white rounded-3xl p-5 sm:p-6 border theme-border space-y-4">
-            <div class="flex items-center justify-between">
+          <!-- Boss-only: Add Custom Discount (collapsed by default) -->
+          <details id="boss-discount-card" class="group bg-white rounded-3xl border theme-border overflow-hidden">
+            <summary class="list-none cursor-pointer select-none p-5 sm:p-6 flex items-center justify-between gap-3 hover:bg-[#FAF7F2]/60 transition-colors">
               <div>
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full theme-soft-bg theme-accent-text">老闆專屬功能</span>
-                <h3 class="text-base sm:text-lg font-bold text-[#242B26] mt-1">新增自訂優惠折扣</h3>
+                <h3 class="text-base sm:text-lg font-bold text-[#242B26] mt-1">新增自訂優惠折扣 ／ 組合式方案</h3>
               </div>
-            </div>
+              <span class="text-xs font-semibold text-[#5A635C] px-3 py-1.5 rounded-full bg-[#FAF7F2] border theme-border shrink-0">
+                <span class="group-open:hidden">點此展開 ▾</span>
+                <span class="hidden group-open:inline">點此收合 ▴</span>
+              </span>
+            </summary>
+            <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 space-y-4 border-t theme-border">
             <form id="boss-discount-form" class="flex flex-col sm:flex-row gap-3">
               <input id="discount-name-input" type="text" required placeholder="優惠名稱（例如：雙人同行、週年慶優惠）" class="flex-1 rounded-xl border theme-border bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:outline-none" />
               <select id="discount-branch-input" class="sm:w-32 rounded-xl border theme-border bg-[#FAF7F2] px-3 py-2.5 text-sm focus:outline-none">
@@ -555,7 +560,8 @@
               </form>
               <div id="custom-bundle-list" class="space-y-2 pt-2"></div>
             </div>
-          </div>
+            </div>
+          </details>
 
           <div class="grid lg:grid-cols-2 gap-6">
             <!-- Calculator 1 -->
