@@ -2750,7 +2750,7 @@
                 <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                   ${isPaused
                     ? `<span class="font-bold text-[#8A5A19]">暫停計費</span>`
-                    : `<span class="font-bold theme-accent-text">NT$ ${((stHasExt || getStudentDiscountIds(st).includes('d_old')) ? calcStudentTuitionTotal(st) : st.tuition).toLocaleString()}</span>
+                    : `<span class="font-bold theme-accent-text">NT$ ${Number((stHasExt || getStudentDiscountIds(st).includes('d_old')) ? calcStudentTuitionTotal(st) : (st.tuition ?? 0)).toLocaleString()}</span>
                        ${getStudentDiscountIds(st).map(did => {
                          const disc = state.discounts.find(d => d.id === did);
                          if (!disc || disc.rate >= 1) return '';
@@ -3765,9 +3765,9 @@
             </div>
             <div class="flex gap-2 shrink-0 items-center">
               ${isCheckedIn
-                ? `<span class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4A6B53]/15 text-[#3A5642] border border-[#4A6B53]/30">已報到 ✓</span>
-                   <button type="button" data-card-rc-student="${st.id}" data-card-rc-count="${g.count}" data-card-rc-action="cancel" class="card-rc-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#C87D55]/50 text-[#9C4D25] bg-white hover:bg-[#C87D55]/10">取消報到</button>`
-                : `<button type="button" data-card-rc-student="${st.id}" data-card-rc-count="${g.count}" data-card-rc-action="checkin" class="card-rc-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold theme-btn-primary border border-transparent">報到</button>`}
+                ? `<span class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-bold bg-[#4A6B53]/15 text-[#3A5642] border border-[#4A6B53]/35">已報到 ✓</span>
+                   <button type="button" data-card-rc-student="${st.id}" data-card-rc-count="${g.count}" data-card-rc-action="cancel" class="card-rc-btn min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-bold border border-[#C87D55]/60 text-[#9C4D25] bg-white active:bg-[#C87D55]/15">取消報到</button>`
+                : `<button type="button" data-card-rc-student="${st.id}" data-card-rc-count="${g.count}" data-card-rc-action="checkin" class="card-rc-btn min-h-[44px] sm:min-h-0 px-5 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-bold theme-btn-primary border border-transparent shadow-sm">報到</button>`}
             </div>
           </div>
         `;
@@ -3809,9 +3809,9 @@
                 </div>
                 <div class="text-xs text-[#5A635C] mt-0.5">可用額度：${formatPendingMakeupText(st)} ・ ${st.paid ? '已繳費' : '未繳費'}</div>
               </div>
-              <div class="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto shrink-0 items-center">
-                <button type="button" data-rc-student="${st.id}" data-rc-action="present" class="rc-btn px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-semibold border ${status === 'present' ? 'theme-btn-primary border-transparent' : 'bg-white text-[#242B26] theme-border'}">出席 ✓</button>
-                <button type="button" data-rc-student="${st.id}" data-rc-action="leave" class="rc-btn px-3 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-semibold border ${status === 'leave' ? 'bg-[#C87D55] text-white border-[#C87D55]' : 'bg-white text-[#242B26] theme-border'}">${status === 'leave' ? '已請假 ✓' : '請假 (+1待補)'}</button>
+              <div class="grid grid-cols-2 sm:flex gap-2.5 sm:gap-2 w-full sm:w-auto shrink-0 items-center">
+                <button type="button" data-rc-student="${st.id}" data-rc-action="present" class="rc-btn min-h-[46px] sm:min-h-0 px-3.5 py-3 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-bold border transition-all ${status === 'present' ? 'bg-[#4A6B53] text-white border-[#4A6B53] shadow-sm ring-2 ring-[#4A6B53]/25' : 'bg-white text-[#242B26] theme-border active:bg-[#4A6B53]/10'}">${status === 'present' ? '已出席 ✓' : '出席'}</button>
+                <button type="button" data-rc-student="${st.id}" data-rc-action="leave" class="rc-btn min-h-[46px] sm:min-h-0 px-3.5 py-3 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-bold border transition-all ${status === 'leave' ? 'bg-[#C87D55] text-white border-[#C87D55] shadow-sm ring-2 ring-[#C87D55]/25' : 'bg-white text-[#242B26] theme-border active:bg-[#C87D55]/10'}">${status === 'leave' ? '已請假 ✓' : '請假 (+1待補)'}</button>
               </div>
             </div>
           `;
@@ -3848,8 +3848,8 @@
             } else {
               saveCloudState();
             }
-            renderStudents();
             renderAttendance();
+            if (state.role !== 'teacher') renderStudents();
           });
         });
 
@@ -4518,7 +4518,7 @@
       } else {
         spCreditsEl.textContent = `${st.pendingMakeup} 堂`;
       }
-      document.getElementById('sp-tuition').textContent = `NT$ ${st.tuition.toLocaleString()}`;
+      document.getElementById('sp-tuition').textContent = `NT$ ${Number(st.tuition ?? 0).toLocaleString()}`;
 
       const paidBadge = document.getElementById('sp-paid-badge');
       paidBadge.textContent = st.paid ? '已繳費 ✓' : '未繳費（請洽櫃檯）';
