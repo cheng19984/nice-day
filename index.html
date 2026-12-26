@@ -268,14 +268,32 @@
 
             <div class="bg-white rounded-2xl p-4 sm:p-5 border theme-border">
               <div class="text-xs text-[#5A635C]">未繳費學員</div>
+              <div class="text-[10px] text-[#5A635C]/80 mt-0.5">本期已開單・尚未收款</div>
               <div id="kpi-unpaid-students" class="text-2xl font-bold text-[#C87D55] mt-1">0 位</div>
               <div id="kpi-unpaid-names" class="mt-1.5 flex flex-wrap gap-1.5 text-xs"></div>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border theme-border">
-              <div class="text-xs text-[#5A635C]">第 4 期起 9 折</div>
-              <div id="kpi-loyal-students" class="text-2xl font-bold theme-accent-text mt-1">0 位</div>
-              <div class="text-xs text-[#5A635C] mt-1.5">完課滿 3 期享續期優惠</div>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border theme-border space-y-2.5">
+              <div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-semibold text-[#5A635C]">超期未開單</div>
+                    <div class="text-[10px] text-[#5A635C]/80">尚未開立學費單</div>
+                  </div>
+                  <div id="kpi-loyal-students" class="text-xl font-bold text-[#C87D55]">0 位</div>
+                </div>
+                <div id="kpi-unbilled-names" class="mt-1.5 flex flex-wrap gap-1.5 text-xs"></div>
+              </div>
+              <div class="pt-2 border-t border-dashed theme-border">
+                <div class="flex items-baseline justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-semibold text-[#5A635C]">超期未繳費</div>
+                    <div class="text-[10px] text-[#5A635C]/80">下期已開單・尚未收款</div>
+                  </div>
+                  <div id="kpi-overdue-unpaid-count" class="text-xl font-bold text-[#C87D55]">0 位</div>
+                </div>
+                <div id="kpi-overdue-unpaid-names" class="mt-1.5 flex flex-wrap gap-1.5 text-xs"></div>
+              </div>
             </div>
 
             <div class="bg-white rounded-2xl p-4 sm:p-5 border theme-border">
@@ -2570,7 +2588,7 @@
 
     function updateKPIsAndBadges() {
       const activeStudents = getBranchStudents().filter(s => s.status === 'active');
-      const unpaidStudents = activeStudents.filter(s => !s.paid);
+      const unpaidStudents = activeStudents.filter(s => !s.paid && (s.paidStatus || 'unpaid') !== 'unbilled');
       const loyalCount = activeStudents.filter(s => s.term >= 4).length;
       const makeupStudents = activeStudents.filter(s => (Number(s.pendingMakeup || 0) + getFloorBonusCreditsForStudent(s)) > 0);
       const totalPending = makeupStudents.reduce((sum, s) => sum + Number(s.pendingMakeup || 0) + getFloorBonusCreditsForStudent(s), 0);
@@ -2581,7 +2599,63 @@
 
       document.getElementById('kpi-active-students').textContent = `${activeStudents.length} 位`;
       document.getElementById('kpi-unpaid-students').textContent = `${unpaidStudents.length} 位`;
-      document.getElementById('kpi-loyal-students').textContent = `${loyalCount} 位`;
+      const unbilledStudents = activeStudents.filter(st => {
+        const curUnbilled = (st.paidStatus === 'unbilled');
+        const totalC = Number(getStudentTermConfig(st)?.totalClasses || 8);
+        const nextUnbilled = st.renewNextTerm && ((st.nextTermPaidStatus || (st.nextTermPaid ? 'paid' : 'unbilled')) === 'unbilled') && Number(st.completed || 0) >= totalC;
+        return curUnbilled || nextUnbilled;
+      });
+      document.getElementById('kpi-loyal-students').textContent = `${unbilledStudents.length} 位`;
+      const unbilledNamesEl = document.getElementById('kpi-unbilled-names');
+      if (unbilledNamesEl) {
+        unbilledNamesEl.innerHTML = unbilledStudents.length === 0
+          ? `<span class="text-[#4A6B53]">皆已開單</span>`
+          : unbilledStudents.map(st => {
+              const _tc = Number(getStudentTermConfig(st)?.totalClasses || 8);
+              const _ex = Number(st.completed || 0) - _tc;
+              const _exTag = _ex > 0 ? `<span class="text-[#C87D55] font-bold ml-0.5">(已多上${_ex}堂)</span>` : '';
+              return `<button type="button" data-unbilled-sid="${st.id}" class="kpi-unbilled-link px-2 py-0.5 rounded-full bg-black/5 hover:bg-[#FCE2B8] text-[#242B26] font-semibold transition-colors">${st.name}${_exTag}</button>`;
+            }).join('');
+        unbilledNamesEl.querySelectorAll('.kpi-unbilled-link').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-unbilled-sid');
+            const st = state.students.find(x => x.id === sid);
+            if (!st) return;
+            state.activeCalcStudentId = st.id;
+            const calcSel = document.getElementById('calc-student-select');
+            if (calcSel) calcSel.value = st.id;
+            if (typeof loadStudentIntoCalc === 'function') loadStudentIntoCalc(st);
+            switchView('calculator');
+          });
+        });
+      }
+      const overdueUnpaidStudents = activeStudents.filter(st => {
+        return st.renewNextTerm && ((st.nextTermPaidStatus || (st.nextTermPaid ? 'paid' : 'unbilled')) === 'unpaid');
+      });
+      const ovCntEl = document.getElementById('kpi-overdue-unpaid-count');
+      if (ovCntEl) ovCntEl.textContent = `${overdueUnpaidStudents.length} 位`;
+      const ovNamesEl = document.getElementById('kpi-overdue-unpaid-names');
+      if (ovNamesEl) {
+        ovNamesEl.innerHTML = overdueUnpaidStudents.length === 0
+          ? `<span class="text-[#4A6B53]">皆已收款</span>`
+          : overdueUnpaidStudents.map(st => {
+              const _tc = Number(getStudentTermConfig(st)?.totalClasses || 8);
+              const _ex = Number(st.completed || 0) - _tc;
+              const _exTag = _ex > 0 ? `<span class="text-[#C87D55] font-bold ml-0.5">(已多上${_ex}堂)</span>` : '';
+              return `<button type="button" data-unbilled-sid="${st.id}" class="kpi-overdue-unpaid-link px-2 py-0.5 rounded-full bg-[#FCE2B8]/70 hover:bg-[#FCE2B8] text-[#8A5A19] font-semibold transition-colors">${st.name}${_exTag}</button>`;
+            }).join('');
+        ovNamesEl.querySelectorAll('.kpi-overdue-unpaid-link').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const st = state.students.find(x => x.id === btn.getAttribute('data-unbilled-sid'));
+            if (!st) return;
+            state.activeCalcStudentId = st.id;
+            const calcSel = document.getElementById('calc-student-select');
+            if (calcSel) calcSel.value = st.id;
+            if (typeof loadStudentIntoCalc === 'function') loadStudentIntoCalc(st);
+            switchView('calculator');
+          });
+        });
+      }
       document.getElementById('kpi-pending-makeups').textContent = `${totalPending} 堂`;
 
       const unpaidNamesEl = document.getElementById('kpi-unpaid-names');
@@ -5169,6 +5243,37 @@
 
       const spTermCfg = getStudentTermConfig(st);
       const slot2 = spTermCfg.dualMode ? state.slots.find(s => s.id === st.secondarySlotId) : null;
+      // Student payment reminder banner (only when billed & unpaid)
+      let spPayBanner = document.getElementById('sp-payment-reminder-banner');
+      if (!spPayBanner) {
+        const nameElP = document.getElementById('sp-student-name');
+        const hostCardP = nameElP ? nameElP.closest('.bg-white') || nameElP.parentElement : null;
+        if (hostCardP && hostCardP.parentElement) {
+          spPayBanner = document.createElement('div');
+          spPayBanner.id = 'sp-payment-reminder-banner';
+          spPayBanner.className = 'hidden mb-3 space-y-1.5';
+          hostCardP.parentElement.insertBefore(spPayBanner, hostCardP);
+        }
+      }
+      if (spPayBanner) {
+        const payMsgs = [];
+        const curPS = st.paidStatus || (st.paid ? 'paid' : 'unpaid');
+        const nextPS = st.nextTermPaidStatus || (st.nextTermPaid ? 'paid' : 'unbilled');
+        const amtStr = Number(st.tuition ?? 0).toLocaleString();
+        if (curPS === 'unpaid') {
+          payMsgs.push(`<div class="px-4 py-2.5 rounded-2xl bg-[#FCE2B8]/70 border border-[#F0CD95] text-xs sm:text-sm font-semibold text-[#8A5A19]">💳 繳費提醒：您的本期學費（NT$ ${amtStr}）已開單，尚未完成繳費，請洽櫃檯處理。</div>`);
+        }
+        if (st.renewNextTerm && nextPS === 'unpaid') {
+          payMsgs.push(`<div class="px-4 py-2.5 rounded-2xl bg-[#FCE2B8]/70 border border-[#F0CD95] text-xs sm:text-sm font-semibold text-[#8A5A19]">💳 續報繳費提醒：您的下期學費（NT$ ${amtStr}）已開單，尚未完成繳費。</div>`);
+        }
+        if (payMsgs.length > 0) {
+          spPayBanner.innerHTML = payMsgs.join('');
+          spPayBanner.classList.remove('hidden');
+        } else {
+          spPayBanner.innerHTML = '';
+          spPayBanner.classList.add('hidden');
+        }
+      }
       document.getElementById('sp-student-name').textContent = st.name;
       document.getElementById('sp-student-meta').textContent = spTermCfg.dualMode
         ? `${branchInfo.name} ・ ${st.courseName} + ${st.courseName2 || ''} ・ 第 ${st.term} 期（${spTermCfg.weeksPerTerm}週${spTermCfg.totalClasses}堂）`
@@ -6548,6 +6653,12 @@
         st.pricePerClass = price;
         st.term = state.selectedTerm;
         st.tuition = finalTotal;
+        if (!st.paid && (st.paidStatus === 'unbilled' || !st.paidStatus)) {
+          st.paidStatus = 'unpaid';
+        }
+        if (st.renewNextTerm && !st.nextTermPaid && (st.nextTermPaidStatus === 'unbilled' || !st.nextTermPaidStatus)) {
+          st.nextTermPaidStatus = 'unpaid';
+        }
         st.discountIds = selectedIds;
         st.discountId = selectedIds[0] || 'd_none';
         st.renewNextTerm = document.getElementById('calc-renew-select')?.value === 'yes';
@@ -7044,12 +7155,12 @@
         if (!st) return;
         const nextName = document.getElementById('edit-student-name').value.trim();
         const nextPhone = document.getElementById('edit-student-phone').value.trim();
-        const dup = findDuplicateStudent(nextName, nextPhone, st.id);
-        if (dup) {
-          const msg = formatDupWarning(dup);
-          editDupWarn.textContent = msg;
+        const _editNormPh = String(nextPhone || '').replace(/\D/g, '');
+        const _otherActiveSame = state.students.filter(x => x.id !== st.id && x.status !== 'inactive' && String(x.name || '').trim() === String(nextName || '').trim() && String(x.phone || '').replace(/\D/g, '') === _editNormPh);
+        if (_otherActiveSame.length >= 2) {
+          editDupWarn.textContent = `⚠️ 「${nextName}」（${nextPhone}）已有 2 筆在籍課程，無法再合併第 3 筆。`;
           editDupWarn.classList.remove('hidden');
-          showToast('學員資料重複，請確認姓名與手機', 'warn');
+          showToast('同一位學員最多 2 筆在籍課程', 'warn');
           return;
         }
         editDupWarn.classList.add('hidden');
