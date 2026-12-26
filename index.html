@@ -423,15 +423,16 @@
         <!-- VIEW 3: 點名系統 (Roll Call - Boss, Admin & Teacher) -->
         <section id="view-attendance" class="view-section hidden space-y-6">
           <div class="bg-white rounded-2xl p-5 border theme-border space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+              <div class="space-y-2 shrink-0 min-w-0">
+                <div class="flex items-center gap-2 whitespace-nowrap">
                   <label for="rollcall-slot-select" class="block text-xs font-semibold text-[#5A635C]">選擇要點名的課堂時段</label>
                   <span id="rollcall-today-badge"></span>
                 </div>
                 <select id="rollcall-slot-select" class="w-full sm:w-96 rounded-xl border theme-border bg-[#FAF7F2] px-3.5 py-3 sm:py-2.5 text-base sm:text-sm font-bold text-[#242B26] focus:outline-none"></select>
+                <div id="rollcall-calendar-picker" class="hidden relative space-y-2.5"></div>
               </div>
-              <div id="rollcall-slot-summary" class="flex flex-wrap gap-2 text-xs sm:text-sm"></div>
+              <div id="rollcall-slot-summary" class="flex flex-wrap lg:justify-end gap-2 text-xs sm:text-sm"></div>
             </div>
             <div id="rollcall-admin-enrolled-bar" class="hidden pt-3 border-t theme-border flex flex-wrap items-center gap-2 text-xs"></div>
           </div>
@@ -841,7 +842,7 @@
                   <span class="text-[11px] text-[#5A635C] font-normal">點此展開</span>
                 </summary>
                 <div id="sp-weekly-ref-grid" class="mt-2.5 pt-2.5 border-t theme-border space-y-1.5 text-xs"></div>
-              </details>
+              </details>`}
             </div>
           </details>
         </section>
@@ -1525,10 +1526,10 @@
         meta: '虎尾鎮北平路157號 ｜ ☎ 05-6337558 ｜ 15:00-20:00',
         phone: '05-6337558',
         pricingSummary: [
-          { label: '地板瑜珈（輕量 / 核心 / 輔助 / 伸展）', price: 300, cap: '12 + 2 (補課)', bg: 'bg-[#F5E6E4] text-[#7D5555] border-[#E4C9C5]' },
+          { label: '地板瑜珈（輕量 / 核心 / 輔助 / 伸展）', price: 300, cap: '12 + 2 (補課)', bg: 'bg-[#E3ECE4] text-[#2E4D36] border-[#B8CEBA]' },
           { label: '空中瑜珈', price: 400, cap: '12 + 2 (補課)', bg: 'bg-[#EAD5D3] text-[#6B4545] border-[#D9B8B4]' },
           { label: 'K-POP / K-Dance', price: 400, cap: '12 + 2 (補課)', bg: 'bg-[#FCE2B8] text-[#8A5A19] border-[#F0CD95]' },
-          { label: '課程卡（地板瑜珈自由選・限本人・不綁時間）', price: 300, cap: '共 8 堂 / 8 週內用完（限本人）', bg: 'bg-[#E4EBF5] text-[#435570] border-[#C6D4E8]' }
+          { label: '課程卡（地板瑜珈自由選・限本人・不綁時間）', price: 300, cap: '共 8 堂 / 8 週內用完（限本人）', bg: 'bg-[#F5DFD3] text-[#7A3E26] border-[#DFB8A4]' }
         ]
       },
       xiluo: {
@@ -1541,7 +1542,7 @@
           { label: '地板瑜珈（伸展瑜珈 / 核心瑜珈）', price: 200, cap: '14 + 2 (補課)', bg: 'bg-[#C4D6C4] text-[#2F4A2F] border-[#A7C1A7]' },
           { label: '空中瑜珈 / TRX', price: 300, cap: '8 + 2 (補課)', bg: 'bg-[#B4C3DC] text-[#2D3E5C] border-[#95A9C9]' },
           { label: 'K-POP / K-Dance', price: 300, cap: '8 + 2 (補課)', bg: 'bg-[#ECCBE8] text-[#6B3365] border-[#D9AED4]' },
-          { label: '課程卡（地板瑜珈自由選・限本人・不綁時間）', price: 200, cap: '共 8 堂 / 8 週內用完（限本人）', bg: 'bg-[#E4EBF5] text-[#435570] border-[#C6D4E8]' }
+          { label: '課程卡（地板瑜珈自由選・限本人・不綁時間）', price: 200, cap: '共 8 堂 / 8 週內用完（限本人）', bg: 'bg-[#F5DFD3] text-[#7A3E26] border-[#DFB8A4]' }
         ]
       }
     };
@@ -1551,7 +1552,7 @@
 
     const COLOR_STYLES = {
       rose: 'bg-[#EBD6D4] text-[#6D4747] border-[#D7B6B3]',
-      blush: 'bg-[#F5E6E4] text-[#7D5555] border-[#E4C9C5]',
+      blush: 'bg-[#E3ECE4] text-[#2E4D36] border-[#B8CEBA]',
       amber: 'bg-[#FCE2B8] text-[#8A5A19] border-[#F0CD95]',
       terracotta: 'bg-[#F2D5C9] text-[#85462E] border-[#DFB6A5]',
       green: 'bg-[#C4D6C4] text-[#2F4A2F] border-[#A7C1A7]',
@@ -1615,14 +1616,14 @@
         // 虎尾分校：K-Dance/KPOP＝鴨鴨，其餘＝彎彎
         { id: 'hw1', branch: 'huwei', day: '週一', time: '18:40-19:40', name: '空中瑜珈', price: 400, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
         { id: 'hw2', branch: 'huwei', day: '週一', time: '18:45-19:45', name: 'K-Dance', price: 400, cap: 12, makeupCap: 2, color: 'amber', teacher: '鴨鴨', paused: false },
-        { id: 'hw3', branch: 'huwei', day: '週一', time: '19:50-20:50', name: '輔助瑜珈', price: 300, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
+        { id: 'hw3', branch: 'huwei', day: '週一', time: '19:50-20:50', name: '輔助瑜珈', price: 300, cap: 12, makeupCap: 2, color: 'blush', teacher: '彎彎', paused: false },
         { id: 'hw4', branch: 'huwei', day: '週二', time: '19:40-20:40', name: '空中瑜珈', price: 400, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
         { id: 'hw5', branch: 'huwei', day: '週三', time: '18:00-19:00', name: '空中瑜珈', price: 400, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
-        { id: 'hw6', branch: 'huwei', day: '週三', time: '19:10-20:10', name: '輕量瑜珈', price: 300, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
+        { id: 'hw6', branch: 'huwei', day: '週三', time: '19:10-20:10', name: '輕量瑜珈', price: 300, cap: 12, makeupCap: 2, color: 'blush', teacher: '彎彎', paused: false },
         { id: 'hw7', branch: 'huwei', day: '週四', time: '18:00-19:00', name: '空中瑜珈', price: 400, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
-        { id: 'hw8', branch: 'huwei', day: '週四', time: '19:10-20:10', name: '核心瑜珈', price: 300, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
+        { id: 'hw8', branch: 'huwei', day: '週四', time: '19:10-20:10', name: '核心瑜珈', price: 300, cap: 12, makeupCap: 2, color: 'blush', teacher: '彎彎', paused: false },
         { id: 'hw9', branch: 'huwei', day: '週五', time: '19:00-20:00', name: '空中瑜珈', price: 400, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
-        { id: 'hw10', branch: 'huwei', day: '週五', time: '20:05-21:05', name: '伸展瑜珈', price: 300, cap: 12, makeupCap: 2, color: 'rose', teacher: '彎彎', paused: false },
+        { id: 'hw10', branch: 'huwei', day: '週五', time: '20:05-21:05', name: '伸展瑜珈', price: 300, cap: 12, makeupCap: 2, color: 'blush', teacher: '彎彎', paused: false },
 
         // 西螺分校：伸展/空中＝佳佳，核心＝baby，TRX＝彎彎，K-Dance＝鴨鴨
         { id: 'xl1', branch: 'xiluo', day: '週二', time: '09:00-10:00', name: '空中瑜珈', price: 300, cap: 8, makeupCap: 2, color: 'blue', teacher: '佳佳', paused: false },
@@ -2086,8 +2087,32 @@
       if (s3 && weekdayMap[s3.day] !== undefined) trackDefs.push({ key: 'C', label: 'C 課堂', slot: s3, name: s3.name, price: Number(st.pricePerClass3 ?? s3.price ?? 0) });
 
       if (!cfg.dualMode || trackDefs.length < 2) {
-        const res = calculateEndDate(startDateStr, pausedDays, cfg.weeksPerTerm);
-        return { endDate: res.endDate, skipped: res.skipped, pausedWeeks: res.pausedWeeks || 0, tracks: [], extraClasses: 0, extraFee: 0, hasExtension: false };
+        const targetSlot = s1;
+        const targetWd = (targetSlot && weekdayMap[targetSlot.day] !== undefined) ? weekdayMap[targetSlot.day] : null;
+        if (targetWd !== null) {
+          const [sy, sm, sd] = startDateStr.split('-').map(Number);
+          const cur = new Date(sy, sm - 1, sd);
+          while (cur.getDay() !== targetWd) cur.setDate(cur.getDate() + 1);
+          let validClasses = 0;
+          let skippedH = 0;
+          let guard = 0;
+          const targetW = Math.max(1, Number(cfg.weeksPerTerm) || 8);
+          let lastDs = startDateStr;
+          while (validClasses < targetW && guard < 104) {
+            const ds = formatDateStr(cur);
+            if (holidaySet.has(ds)) skippedH++;
+            else {
+              validClasses++;
+              lastDs = ds;
+              if (validClasses === targetW) break;
+            }
+            cur.setDate(cur.getDate() + 7);
+            guard++;
+          }
+          return { endDate: lastDs, skipped: skippedH, pausedWeeks: 0, tracks: [], extraClasses: 0, extraFee: 0, hasExtension: false };
+        }
+        const res = calculateEndDate(startDateStr, 0, cfg.weeksPerTerm);
+        return { endDate: res.endDate, skipped: res.skipped, pausedWeeks: 0, tracks: [], extraClasses: 0, extraFee: 0, hasExtension: false };
       }
 
       const pausedWeeks = pausedDays > 0 ? Math.ceil(pausedDays / 7) : 0;
@@ -2151,7 +2176,7 @@
 
       return {
         endDate: maxEndDate || calculateEndDate(startDateStr, pausedDays, cfg.weeksPerTerm).endDate,
-        skipped: maxSkipped + pausedWeeks,
+        skipped: maxSkipped,
         pausedWeeks,
         tracks,
         extraClasses,
@@ -2320,7 +2345,10 @@
           : 'branch-btn py-1.5 rounded-lg text-[11px] font-medium text-[#5A635C] hover:bg-black/5 transition-colors');
       });
 
-      selectTodaySlot();
+      const _visRcSlots = getRollCallVisibleSlots();
+      if (!state.activeSlotId || !_visRcSlots.some(s => s.id === state.activeSlotId)) {
+        selectTodaySlot();
+      }
       state.scheduleFilter = 'all';
 
       renderCourseDropdowns();
@@ -2400,7 +2428,10 @@
         sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
       });
       if (viewName === 'attendance' && !preserveSlot) {
-        selectTodaySlot();
+        const visibleRcSlots = getRollCallVisibleSlots();
+        if (!state.activeSlotId || !visibleRcSlots.some(s => s.id === state.activeSlotId)) {
+          selectTodaySlot();
+        }
         populateRollCallSelect();
         renderAttendance();
       }
@@ -2494,7 +2525,7 @@
               label: `${s.customCategory}（${s.name}）`,
               price: s.price,
               cap: `${s.cap} + ${s.makeupCap} (補課)`,
-              bg: COLOR_STYLES[s.color] || COLOR_STYLES.rose,
+              bg: COLOR_STYLES[(s.branch === 'huwei' && isFloorCourseName(s.name)) ? 'blush' : ((s.branch === 'xiluo' && isFloorCourseName(s.name)) ? 'green' : s.color)] || COLOR_STYLES.rose,
               isNew
             });
           } else {
@@ -2654,7 +2685,7 @@
         return;
       }
 
-      list.innerHTML = filtered.map(st => {
+      const _renderSingleCardHtml = (st) => {
         const effectiveLoyalty = st.loyaltyCount || st.term;
         const isLoyal = effectiveLoyalty >= 4 && getStudentDiscountIds(st).includes('d_old');
         const isActive = st.status === 'active';
@@ -2724,16 +2755,36 @@
             </div>
 
             <div class="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs items-start">
-              <div>
-                <div class="text-[#5A635C]">起始日</div>
-                <div class="font-medium text-[#242B26] mt-0.5">${st.startDate}</div>
-              </div>
-              <div>
-                <div class="text-[#5A635C]">截止日 (${stCfg.totalClasses}堂)</div>
-                <div class="font-medium mt-0.5 ${isPaused ? 'text-[#8A5A19]' : 'text-[#242B26]'}">
-                  ${isPaused ? '暫停計課中' : `<div class="whitespace-nowrap">${endDate}</div>${skipped > 0 ? `<div class="text-[11px] font-semibold text-[#C87D55] mt-0.5">(+${skipped}週)</div>` : ''}${stHasExt ? `<div class="text-[10px] font-semibold text-[#8A5A19] bg-[#FCE2B8]/70 px-1.5 py-0.5 rounded mt-0.5 inline-block whitespace-nowrap">自動+${stExtraCls}堂</div>` : ''}`}
-                </div>
-              </div>
+              ${(() => {
+                const _curT = Number(st.term) || 1;
+                const _nextT = _curT + 1;
+                let _nextStartStr = '';
+                let _nextEndStr = '';
+                if (st.renewNextTerm && !isPaused && !isCourseCardStudent(st)) {
+                  const _tDates = getStudentFullTermDates(st);
+                  const _lastD = _tDates && _tDates.length > 0 ? (_tDates[_tDates.length - 1].date || '') : endDate;
+                  if (_lastD && /^\d{4}-\d{2}-\d{2}$/.test(_lastD)) {
+                    const [ly, lm, ld] = _lastD.split('-').map(Number);
+                    const _ns = new Date(ly, lm - 1, ld + 7);
+                    const _ne = new Date(ly, lm - 1, ld + 56);
+                    _nextStartStr = formatDateStr(_ns);
+                    _nextEndStr = formatDateStr(_ne);
+                  }
+                }
+                return `
+                  <div>
+                    <div class="text-[#5A635C]">起始日</div>
+                    <div class="font-medium text-[#242B26] mt-0.5 whitespace-nowrap">${st.renewNextTerm && !isPaused ? `<span class="text-[10px] text-[#5A635C] mr-1">第${_curT}期</span>` : ''}${st.startDate}</div>
+                    ${_nextStartStr ? `<div class="font-medium text-[#3B526B] mt-1 whitespace-nowrap"><span class="text-[10px] mr-1">第${_nextT}期</span>${_nextStartStr}</div>` : ''}
+                  </div>
+                  <div>
+                    <div class="text-[#5A635C]">截止日 (${stCfg.totalClasses}堂)</div>
+                    <div class="font-medium mt-0.5 ${isPaused ? 'text-[#8A5A19]' : 'text-[#242B26]'}">
+                      ${isPaused ? '暫停計課中' : `<div class="whitespace-nowrap">${st.renewNextTerm ? `<span class="text-[10px] text-[#5A635C] mr-1">第${_curT}期</span>` : ''}${endDate}</div>${skipped > 0 ? `<div class="text-[11px] font-semibold text-[#C87D55] mt-0.5">(+${skipped}週)</div>` : ''}${stHasExt ? `<div class="text-[10px] font-semibold text-[#8A5A19] bg-[#FCE2B8]/70 px-1.5 py-0.5 rounded mt-0.5 inline-block whitespace-nowrap">自動+${stExtraCls}堂</div>` : ''}${_nextEndStr ? `<div class="font-medium text-[#3B526B] mt-1 whitespace-nowrap"><span class="text-[10px] mr-1">第${_nextT}期</span>${_nextEndStr}</div>` : ''}`}
+                    </div>
+                  </div>
+                `;
+              })()}
               <div>
                 <div class="text-[#5A635C]">完課進度</div>
                 <div class="font-semibold text-[#242B26] mt-0.5">${st.completed} / ${stCfg.totalClasses} 堂${isPaused ? ' (停)' : ''}</div>
@@ -2758,7 +2809,14 @@
                          const fmtName = String(disc.name || '').replace('(', '<br>(').replace('（', '<br>（');
                          return `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#FCE2B8] text-[#8A5A19] leading-tight inline-block">${fmtName}</span>`;
                        }).join('')}
-                       <button type="button" data-toggle-paid="${st.id}" class="toggle-paid-btn text-[11px] font-semibold px-2 py-0.5 rounded-full border ${st.paid ? 'bg-[#4A6B53]/10 text-[#3A5642] border-[#4A6B53]/30' : 'bg-[#C87D55]/15 text-[#C87D55] border-[#C87D55]/40'}">${st.paid ? '已繳費' : '未繳費'}</button>
+                       ${(() => {
+                         const ps = st.paidStatus || (st.paid ? 'paid' : 'unpaid');
+                         const pCls = ps === 'paid'
+                           ? 'bg-[#4A6B53]/10 text-[#3A5642] border-[#4A6B53]/30'
+                           : (ps === 'unbilled' ? 'bg-black/5 text-[#5A635C] border-black/15' : 'bg-[#C87D55]/15 text-[#C87D55] border-[#C87D55]/40');
+                         const pLbl = ps === 'paid' ? '已繳費' : (ps === 'unbilled' ? '未開學費單' : '未繳費');
+                         return `<button type="button" data-toggle-paid="${st.id}" class="toggle-paid-btn text-[11px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${pCls}">${pLbl}</button>`;
+                       })()}
                        ${(() => {
                          const lastPay = Array.isArray(st.paymentHistory) ? [...st.paymentHistory].filter(p => p.paidAt && !String(p.paidAt).startsWith('待繳費') && !String(p.paidAt).startsWith('歷史')).sort((a, b) => b.term - a.term)[0] : null;
                          return lastPay ? `<div class="w-full text-[10px] text-[#5A635C] whitespace-nowrap">上次：${lastPay.paidAt.split(' ')[0]}</div>` : '';
@@ -2769,25 +2827,91 @@
               <div>
                 <div class="text-[#5A635C] whitespace-nowrap">是否補課 / 續報</div>
                 <div class="font-bold mt-1.5 ${st.pendingMakeup > 0 ? (getGiftCreditsForStudent(st) > 0 && st.pendingMakeup === getGiftCreditsForStudent(st) ? 'text-[#4A6B53]' : 'text-[#C87D55]') : 'text-[#4A6B53]'}">${formatPendingMakeupText(st, 'status')}</div>
-                <button type="button" data-toggle-renew="${st.id}" class="toggle-renew-btn mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${st.renewNextTerm ? 'bg-[#4A6B53]/10 text-[#3A5642] border-[#4A6B53]/30' : 'bg-[#FAF7F2] text-[#5A635C] theme-border'} whitespace-nowrap">
-                  ${st.renewNextTerm ? '續報下期(延補)' : '未續報(當期)'}
-                </button>
+                <div class="flex items-center gap-1 flex-wrap mt-1">
+                  <button type="button" data-toggle-renew="${st.id}" class="toggle-renew-btn text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${st.renewNextTerm ? 'bg-[#4A6B53]/10 text-[#3A5642] border-[#4A6B53]/30' : 'bg-[#FAF7F2] text-[#5A635C] theme-border'} whitespace-nowrap">
+                    ${st.renewNextTerm ? '續報下期(延補)' : '未續報(當期)'}
+                  </button>
+                  ${st.renewNextTerm ? (() => {
+                    const nps = st.nextTermPaidStatus || (st.nextTermPaid ? 'paid' : 'unbilled');
+                    const nCls = nps === 'paid'
+                      ? 'bg-[#4A6B53]/15 text-[#3A5642] border-[#4A6B53]/40'
+                      : (nps === 'unbilled' ? 'bg-black/5 text-[#5A635C] border-black/15' : 'bg-[#FCE2B8] text-[#8A5A19] border-[#F0CD95]');
+                    const nLbl = nps === 'paid' ? '下期已繳 ✓' : (nps === 'unbilled' ? '下期未開單' : '下期未繳');
+                    return `<button type="button" data-toggle-next-paid="${st.id}" class="toggle-next-paid-btn text-[10px] font-bold px-1.5 py-0.5 rounded-full border whitespace-nowrap ${nCls}">${nLbl}</button>`;
+                  })() : ''}
+                </div>
+                ${(() => {
+                  const cfgCard = getStudentTermConfig(st);
+                  const totalClsCard = Number(cfgCard?.totalClasses || 8);
+                  const extraCnt = Number(st.completed || 0) - totalClsCard;
+                  const npsCard = st.nextTermPaidStatus || (st.nextTermPaid ? 'paid' : 'unbilled');
+                  const waitTxt = npsCard === 'unbilled' ? '待開下期學費單' : '待收下期學費';
+                  if (extraCnt > 0 && !st.nextTermPaid) {
+                    return `<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#C87D55]/15 text-[#A4552F] text-[10px] font-bold whitespace-nowrap">⚠ 已超上 ${extraCnt} 堂（${waitTxt}）</div>`;
+                  }
+                  if (st.renewNextTerm && !st.nextTermPaid && Number(st.completed || 0) >= totalClsCard) {
+                    return `<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#FCE2B8] text-[#8A5A19] text-[10px] font-bold whitespace-nowrap">本期已滿・${waitTxt}</div>`;
+                  }
+                  if (st.renewNextTerm && st.nextTermPaid && Number(st.completed || 0) >= totalClsCard) {
+                    const nextT = (Number(st.term) || 1) + 1;
+                    return `<button type="button" data-advance-term="${st.id}" class="advance-term-btn mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#4A6B53] hover:bg-[#3A5642] text-white text-[10px] font-bold whitespace-nowrap shadow-xs transition-colors">轉入第 ${nextT} 期 →</button>`;
+                  }
+                  return '';
+                })()}
               </div>
             </div>
 
-            <div class="flex items-center flex-wrap gap-1.5 lg:w-80 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 theme-border">
-              ${st.courseName2 && st.secondarySlotId
+            <div class="flex items-center gap-1.5 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 theme-border lg:justify-end">
+              ${st.status === 'inactive'
+                ? `<button type="button" data-toggle-status="${st.id}" class="toggle-status-btn px-3.5 py-1.5 rounded-xl bg-[#4A6B53] hover:bg-[#3A5642] text-white text-xs font-semibold shrink-0 whitespace-nowrap shadow-xs">恢復在籍</button>`
+                : (st.courseName2 && st.secondarySlotId
                 ? `<div class="flex flex-col gap-1 shrink-0">
                      <button type="button" data-rollcall-student="${st.id}" data-rollcall-slot="${st.defaultSlotId}" class="goto-rollcall-btn px-2.5 py-1 rounded-lg theme-btn-primary text-[11px] font-semibold whitespace-nowrap leading-tight">點名A</button>
                      <button type="button" data-rollcall-student="${st.id}" data-rollcall-slot="${st.secondarySlotId}" class="goto-rollcall-btn px-2.5 py-1 rounded-lg bg-[#4A6B53] hover:bg-[#3A5642] text-white text-[11px] font-semibold whitespace-nowrap leading-tight">點名B</button>
                    </div>`
-                : `<button type="button" data-rollcall-student="${st.id}" data-rollcall-slot="${st.defaultSlotId || ''}" class="goto-rollcall-btn px-2.5 py-1.5 rounded-xl theme-btn-primary text-xs font-semibold shrink-0">點名</button>`}
-              <button type="button" data-calc-student="${st.id}" class="goto-calc-btn px-2.5 py-1.5 rounded-xl theme-soft-bg theme-accent-text text-xs font-semibold shrink-0">學費</button>
-              <button type="button" data-edit-student="${st.id}" class="edit-student-btn px-2.5 py-1.5 rounded-xl border theme-border bg-white hover:bg-black/5 text-xs font-semibold text-[#242B26] shrink-0">編輯</button>
-              <button type="button" data-toggle-pause="${st.id}" class="toggle-pause-btn ml-auto px-2.5 py-1.5 rounded-xl border text-xs font-semibold shrink-0 transition-colors ${isPaused ? 'bg-[#FCE2B8] text-[#8A5A19] border-[#F0CD95]' : 'border-[#F0CD95] text-[#8A5A19] hover:bg-[#FCE2B8]/50'}">${isPaused ? '恢復' : '暫停'}</button>
-              <button type="button" data-toggle-status="${st.id}" class="toggle-status-btn px-2.5 py-1.5 rounded-xl border theme-border text-xs font-semibold text-[#5A635C] hover:bg-black/5 shrink-0 whitespace-nowrap">${st.status === 'inactive' ? '恢復在籍' : '轉離籍'}</button>
-              ${state.role === 'boss' ? `<button type="button" data-delete-student="${st.id}" class="delete-student-btn px-2.5 py-1.5 rounded-xl border border-[#C87D55]/50 text-[#9C4D25] hover:bg-[#C87D55]/10 text-xs font-semibold shrink-0 whitespace-nowrap">刪除</button>` : ''}
+                : `<button type="button" data-rollcall-student="${st.id}" data-rollcall-slot="${st.defaultSlotId || ''}" class="goto-rollcall-btn px-3 py-1.5 rounded-xl theme-btn-primary text-xs font-semibold shrink-0 whitespace-nowrap">點名</button>`) + `
+              <button type="button" data-calc-student="${st.id}" class="goto-calc-btn px-3 py-1.5 rounded-xl theme-soft-bg theme-accent-text text-xs font-semibold shrink-0 whitespace-nowrap">學費</button>
+              <details class="relative shrink-0">
+                <summary class="list-none cursor-pointer select-none px-2.5 py-1.5 rounded-xl border theme-border bg-white hover:bg-black/5 text-xs font-semibold text-[#5A635C] whitespace-nowrap">⋯ 更多</summary>
+                <div class="absolute right-0 top-9 z-30 w-36 p-1.5 rounded-2xl bg-white border theme-border shadow-xl flex flex-col gap-1">
+                  <button type="button" data-add-second-sid="${st.id}" class="add-second-course-btn w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold text-[#3A5642] hover:bg-[#4A6B53]/10 whitespace-nowrap">+ 加報第2堂</button>
+                  <button type="button" data-edit-student="${st.id}" class="edit-student-btn w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold text-[#242B26] hover:bg-black/5">編輯</button>
+                  ${(st._prevTermSnapshot || Number(st.term || 1) > 1) ? `<button type="button" data-revert-term="${st.id}" class="revert-term-btn w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold text-[#3B526B] hover:bg-[#DCE6F2]/60 whitespace-nowrap">↩ 還原上一期</button>` : ''}
+                  <button type="button" data-toggle-pause="${st.id}" class="toggle-pause-btn w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold text-[#8A5A19] hover:bg-[#FCE2B8]/50">${isPaused ? '恢復' : '暫停'}</button>
+                  <button type="button" data-toggle-status="${st.id}" class="toggle-status-btn w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold text-[#5A635C] hover:bg-black/5">${st.status === 'inactive' ? '恢復在籍' : '轉離籍'}</button>
+                  <div class="my-0.5 border-t theme-border"></div>
+                  <button type="button" data-delete-student="${st.id}" class="delete-student-btn w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold text-[#C87D55] hover:bg-[#C87D55]/10">刪除</button>
+                </div>
+              </details>`}
             </div>
+          </div>
+        `;
+      };
+
+      const _groups = [];
+      const _groupMap = new Map();
+      filtered.forEach(st => {
+        const key = `${String(st.name || '').trim()}::${String(st.phone || '').replace(/\D/g, '')}`;
+        if (!key.endsWith('::') && _groupMap.has(key)) {
+          _groupMap.get(key).push(st);
+        } else {
+          const arr = [st];
+          if (!key.endsWith('::')) _groupMap.set(key, arr);
+          _groups.push(arr);
+        }
+      });
+
+      list.innerHTML = _groups.map(group => {
+        if (group.length === 1) return _renderSingleCardHtml(group[0]);
+        const head = group[0];
+        return `
+          <div class="bg-white rounded-2xl border theme-border overflow-visible divide-y divide-dashed divide-[#E2DACD]">
+            ${group.map((st, idx) => `
+              <div class="relative">
+                <span class="hidden sm:inline-flex absolute -left-2.5 top-4 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${idx === 0 ? 'bg-[#4A6B53] text-white' : 'bg-[#C87D55] text-white'} shadow-xs">${idx === 0 ? 'A' : 'B'}</span>
+                ${_renderSingleCardHtml(st).replace('bg-white rounded-2xl border theme-border', 'bg-transparent border-0 rounded-none')}
+              </div>
+            `).join('')}
           </div>
         `;
       }).join('');
@@ -2850,6 +2974,52 @@
         });
       });
 
+      list.querySelectorAll('.add-second-course-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(s => s.id === btn.getAttribute('data-add-second-sid'));
+          if (!st) return;
+          const addBtn = document.getElementById('header-add-student-btn');
+          if (addBtn) addBtn.click();
+          setTimeout(() => {
+            const nameInput = document.getElementById('new-student-name');
+            const phoneInput = document.getElementById('new-student-phone');
+            if (nameInput) nameInput.value = st.name || '';
+            if (phoneInput) phoneInput.value = st.phone || '';
+            const courseSel = document.getElementById('new-student-course');
+            const modalEl = document.getElementById('add-student-modal');
+            if (modalEl) {
+              const titleEl = modalEl.querySelector('h3');
+              if (titleEl) titleEl.textContent = '加報第 2 堂課程';
+              modalEl.querySelectorAll('#new-student-discount-list input[type="checkbox"]').forEach(cb => {
+                const lbl = cb.closest('label');
+                const val = cb.value || cb.getAttribute('data-disc-id') || '';
+                const isOld90 = val === 'd_old' || (lbl && lbl.textContent.includes('9 折'));
+                if (!isOld90) {
+                  cb.checked = false;
+                  if (lbl) lbl.classList.add('hidden');
+                } else {
+                  if (lbl) lbl.classList.remove('hidden');
+                }
+              });
+            }
+            const _nPh = String(st.phone || '').replace(/\D/g, '');
+            const _inactiveSame = state.students.filter(x => x.status === 'inactive' && String(x.name || '').trim() === String(st.name || '').trim() && String(x.phone || '').replace(/\D/g, '') === _nPh);
+            const _warnEl = document.getElementById('new-student-dup-warning');
+            if (_warnEl) {
+              if (_inactiveSame.length > 0) {
+                const _cNames = _inactiveSame.map(x => x.courseName || '舊課程').join('、');
+                _warnEl.textContent = `💡 「${st.name}」目前在【離籍】名單中已有舊課程紀錄（${_cNames}），如需恢復該堂課可至「離籍」篩選點擊「恢復在籍」。`;
+                _warnEl.classList.remove('hidden');
+              } else {
+                _warnEl.classList.add('hidden');
+              }
+            }
+            if (courseSel) courseSel.focus();
+            showToast(`已帶入「${st.name}」姓名與手機，直接選第 2 堂課程儲存即可`);
+          }, 50);
+        });
+      });
+
       list.querySelectorAll('.toggle-renew-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const st = state.students.find(s => s.id === btn.getAttribute('data-toggle-renew'));
@@ -2862,16 +3032,157 @@
         });
       });
 
+      const _autoAdvanceIfReady = (st) => {
+        const cfgA = getStudentTermConfig(st);
+        const totalA = Number(cfgA?.totalClasses || 8);
+        if (st && st.renewNextTerm && st.nextTermPaid && Number(st.completed || 0) >= totalA) {
+          const curTerm = Number(st.term) || 1;
+          const nextTerm = curTerm + 1;
+          if (!Array.isArray(st.paymentHistory)) st.paymentHistory = [];
+          st._prevTermSnapshot = {
+            term: st.term,
+            completed: st.completed,
+            attendedDates: Array.isArray(st.attendedDates) ? [...st.attendedDates] : [],
+            paid: !!st.paid,
+            paidStatus: st.paidStatus || (st.paid ? 'paid' : 'unpaid'),
+            renewNextTerm: !!st.renewNextTerm,
+            nextTermPaid: !!st.nextTermPaid,
+            nextTermPaidStatus: st.nextTermPaidStatus || (st.nextTermPaid ? 'paid' : 'unbilled'),
+            startDate: st.startDate || '',
+            paymentHistoryLen: st.paymentHistory.length
+          };
+          const nowStr = formatDateStr(new Date());
+          st.paymentHistory.push({
+            term: curTerm,
+            paidAt: nowStr,
+            amount: Number(st.tuition ?? 0),
+            courseName: st.courseName || '',
+            note: `已自動結轉至第 ${nextTerm} 期`
+          });
+          st.term = nextTerm;
+          st.completed = 0;
+          st.attendedDates = [];
+          st.paid = true;
+          st.paidStatus = 'paid';
+          st.renewNextTerm = false;
+          st.nextTermPaid = false;
+          st.nextTermPaidStatus = 'unbilled';
+          st.startDate = nowStr;
+          return nextTerm;
+        }
+        return 0;
+      };
+
+      list.querySelectorAll('.toggle-next-paid-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(s => s.id === btn.getAttribute('data-toggle-next-paid'));
+          if (!st) return;
+          const cur = st.nextTermPaidStatus || (st.nextTermPaid ? 'paid' : 'unbilled');
+          const next = cur === 'unbilled' ? 'unpaid' : (cur === 'unpaid' ? 'paid' : 'unbilled');
+          st.nextTermPaidStatus = next;
+          st.nextTermPaid = (next === 'paid');
+          saveCloudState();
+          renderStudents();
+          renderAttendance();
+          renderStudentPortal();
+          const lblMap = { unbilled: '下期未開單', unpaid: '下期未繳', paid: '下期已繳 ✓（可點「轉入下一期」正式結轉）' };
+          showToast(`${st.name} 已標記「${lblMap[next]}」`);
+        });
+      });
+
+      list.querySelectorAll('.advance-term-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(s => s.id === btn.getAttribute('data-advance-term'));
+          if (!st) return;
+          const curTerm = Number(st.term) || 1;
+          const nextTerm = curTerm + 1;
+
+          if (!Array.isArray(st.paymentHistory)) st.paymentHistory = [];
+          const nowStr = formatDateStr(new Date());
+          st.paymentHistory.push({
+            term: curTerm,
+            paidAt: nowStr,
+            amount: Number(st.tuition ?? 0),
+            courseName: st.courseName || '',
+            note: `已結轉至第 ${nextTerm} 期`
+          });
+          st.term = nextTerm;
+          st.completed = 0;
+          st.attendedDates = [];
+          st.paid = true;
+          st.paidStatus = 'paid';
+          st.renewNextTerm = false;
+          st.nextTermPaid = false;
+          st.nextTermPaidStatus = 'unbilled';
+          st.startDate = nowStr;
+          saveCloudState();
+          renderStudents();
+          renderAttendance();
+          renderStudentPortal();
+          showToast(`「${st.name}」已正式轉入第 ${nextTerm} 期（已繳費）`);
+        });
+      });
+
+      list.querySelectorAll('.revert-term-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.students.find(s => s.id === btn.getAttribute('data-revert-term'));
+          if (!st) return;
+          if (!st._prevTermSnapshot) {
+            if (Number(st.term || 1) <= 1) return;
+            const prevTerm = Number(st.term) - 1;
+            st.term = prevTerm;
+            st.completed = Number(getStudentTermConfig(st)?.totalClasses || 8);
+            st.renewNextTerm = true;
+            st.nextTermPaid = true;
+            st.nextTermPaidStatus = 'paid';
+            if (Array.isArray(st.paymentHistory)) {
+              const idxH = st.paymentHistory.findLastIndex(h => Number(h.term) === prevTerm);
+              if (idxH >= 0) st.paymentHistory.splice(idxH, 1);
+            }
+            saveCloudState();
+            renderStudents();
+            renderAttendance();
+            renderStudentPortal();
+            showToast(`「${st.name}」已還原回第 ${prevTerm} 期`);
+            return;
+          }
+          const snap = st._prevTermSnapshot;
+
+          st.term = snap.term;
+          st.completed = snap.completed;
+          st.attendedDates = Array.isArray(snap.attendedDates) ? [...snap.attendedDates] : [];
+          st.paid = snap.paid;
+          st.paidStatus = snap.paidStatus;
+          st.renewNextTerm = snap.renewNextTerm;
+          st.nextTermPaid = snap.nextTermPaid;
+          st.nextTermPaidStatus = snap.nextTermPaidStatus;
+          st.startDate = snap.startDate;
+          if (Array.isArray(st.paymentHistory) && typeof snap.paymentHistoryLen === 'number') {
+            st.paymentHistory = st.paymentHistory.slice(0, snap.paymentHistoryLen);
+          }
+          delete st._prevTermSnapshot;
+          saveCloudState();
+          renderStudents();
+          renderAttendance();
+          renderStudentPortal();
+          showToast(`「${st.name}」已還原回第 ${st.term} 期`);
+        });
+      });
+
       list.querySelectorAll('.toggle-paid-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const st = state.students.find(s => s.id === btn.getAttribute('data-toggle-paid'));
           if (!st) return;
-          st.paid = !st.paid;
+          const cur = st.paidStatus || (st.paid ? 'paid' : 'unpaid');
+          const next = cur === 'unbilled' ? 'unpaid' : (cur === 'unpaid' ? 'paid' : 'unbilled');
+          st.paidStatus = next;
+          st.paid = (next === 'paid');
           if (st.paid) recordStudentPayment(st, `第${st.term}期繳費`);
           saveCloudState();
           renderStudents();
           renderStudentPortal();
-          showToast(`${st.name} 已更新為「${st.paid ? '已繳費' : '未繳費'}」`);
+          const lblMap = { unbilled: '未開學費單', unpaid: '未繳費', paid: '已繳費' };
+          showToast(`${st.name} 已更新為「${lblMap[next]}」`);
         });
       });
 
@@ -2925,8 +3236,14 @@
           st.status = wasInactive ? 'active' : 'inactive';
           if (wasInactive) {
             st.term = 1;
+            st.loyaltyCount = 1;
             st.completed = 0;
+            st.attendedDates = [];
             st.paid = false;
+            st.paidStatus = 'unbilled';
+            st.renewNextTerm = false;
+            st.nextTermPaid = false;
+            st.nextTermPaidStatus = 'unbilled';
             st.preLeaves = [];
             st.pendingMakeup = 0;
             st.startDate = formatDateStr(new Date());
@@ -3026,7 +3343,7 @@
                     const isSlotPaused = !!slot.paused;
                     const colorClass = (holidayName || isSlotPaused)
                       ? 'bg-[#E5E7EB] text-[#4B5563] border-[#D1D5DB] opacity-80'
-                      : (COLOR_STYLES[slot.color] || COLOR_STYLES.rose);
+                      : (COLOR_STYLES[(slot.branch === 'huwei' && isFloorCourseName(slot.name)) ? 'blush' : ((slot.branch === 'xiluo' && isFloorCourseName(slot.name)) ? 'green' : slot.color)] || COLOR_STYLES.rose);
                     const makeupUsed = state.makeupCheckins.filter(m => m.slotId === slot.id).length;
                     return `
                       <div class="p-2.5 rounded-xl border ${colorClass} space-y-1.5">
@@ -3187,7 +3504,7 @@
                   return `<div class="text-[10px] font-bold px-1.5 py-1 rounded holiday-badge leading-snug"><div>休｜${cleanTitle}</div>${isNat ? '<div class="text-[9px] font-medium opacity-90">(國定假日)</div>' : ''}</div>`;
                 })()
               : [...daySlots].sort((a, b) => a.time.localeCompare(b.time)).map(sl => {
-                  const badgeCol = COLOR_STYLES[sl.color] || 'bg-white border-[#E8E1D5] text-[#242B26]';
+                  const badgeCol = COLOR_STYLES[(sl.branch === 'huwei' && isFloorCourseName(sl.name)) ? 'blush' : ((sl.branch === 'xiluo' && isFloorCourseName(sl.name)) ? 'green' : sl.color)] || 'bg-white border-[#E8E1D5] text-[#242B26]';
                   return `
                     <div class="text-[10px] px-1 py-0.5 rounded border ${badgeCol} truncate font-medium">
                       ${sl.time.split('-')[0]} ${sl.name}
@@ -3472,12 +3789,14 @@
                   : (item.isPast
                       ? '<span class="px-2 py-0.5 rounded-full bg-black/5 text-[#5A635C] text-[10px] font-semibold">已過期</span>'
                       : '<span class="px-2 py-0.5 rounded-full bg-[#FAF7F2] border theme-border text-[#5A635C] text-[10px]">排課</span>')));
-        const borderCls = isAttended ? 'border-[#4A6B53]/50' : (item.isLeft ? 'border-[#C87D55]/50' : 'theme-border');
+        const borderCls = isAttended ? 'border-[#4A6B53]/50' : (item.isLeft ? 'border-[#C87D55]/50' : (item.isPast ? 'border-black/15' : 'theme-border'));
+        const rowBgCls = item.isPast ? 'bg-[#EAE8E4]/85 opacity-80 hover:opacity-100 transition-opacity' : 'bg-[#FAF7F2]';
+        const titleColorCls = item.isPast ? 'text-[#6B706C]' : 'text-[#242B26]';
         return `
-          <div class="p-3 rounded-2xl bg-[#FAF7F2] border ${borderCls} ${ts ? ts.left : ''} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="p-3 rounded-2xl ${rowBgCls} border ${borderCls} ${ts ? ts.left : ''} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs sm:text-sm font-bold text-[#242B26]">第 ${displayIndex} 堂｜${item.date}（${item.weekday}）</span>
+                <span class="text-xs sm:text-sm font-bold ${titleColorCls}">第 ${displayIndex} 堂｜${item.date}（${item.weekday}）</span>
                 ${item.trackKey ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${ts ? ts.badge : 'bg-[#E4EBF5] text-[#435570]'}">${item.trackKey} 課</span>` : ''}
                 ${item.isExtension ? `<span class="px-1.5 py-0.5 rounded bg-[#FCE2B8] text-[#8A5A19] text-[10px] font-bold">自動+</span>` : ''}
                 ${badge}
@@ -3582,6 +3901,113 @@
         });
       });
 
+      if (st.renewNextTerm && listEl) {
+        const nextTermNum = (Number(st.term) || 1) + 1;
+        const _npsM = st.nextTermPaidStatus || (st.nextTermPaid ? 'paid' : 'unbilled');
+        const payPill = _npsM === 'paid'
+          ? '<span class="px-2 py-0.5 rounded-full bg-[#4A6B53]/15 text-[#3A5642] text-[10px] font-bold">下期已繳 ✓</span>'
+          : (_npsM === 'unbilled'
+              ? '<span class="px-2 py-0.5 rounded-full bg-black/5 text-[#5A635C] text-[10px] font-bold">下期未開單</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-[#FCE2B8] text-[#8A5A19] text-[10px] font-bold">下期未繳</span>');
+        let renewHtml = '';
+        if (isCourseCardStudent(st)) {
+          renewHtml = `
+            <div class="mt-4 pt-3 border-t border-dashed border-[#ABBCD0] space-y-2">
+              <div class="flex items-center justify-between gap-2 px-1">
+                <span class="text-xs font-bold text-[#3B526B]">下期續報（第 ${nextTermNum} 期｜課程卡）</span>
+                ${payPill}
+              </div>
+              <div class="p-3 rounded-2xl bg-[#F4F7FA] border border-dashed border-[#ABBCD0] text-xs text-[#3B526B]">
+                預留 <strong>8 堂</strong> 地板瑜珈自由選額度（8 週內用完・限本人使用）
+              </div>
+            </div>`;
+        } else {
+          const lastItem = (typeof dates !== 'undefined' && Array.isArray(dates) && dates.length > 0)
+            ? dates[dates.length - 1]
+            : (getStudentFullTermDates(st) || []).slice(-1)[0];
+          const lastDateStr = lastItem && (lastItem.date || lastItem.dateStr);
+          let baseDate;
+          if (lastDateStr && /^\d{4}-\d{2}-\d{2}$/.test(lastDateStr)) {
+            const [ly, lm, ld] = lastDateStr.split('-').map(Number);
+            baseDate = new Date(ly, lm - 1, ld);
+          } else {
+            baseDate = new Date();
+          }
+          const futureRows = [];
+          const todayRenewStr = formatDateStr(new Date());
+          const attendedSetR = new Set(Array.isArray(st.attendedDates) ? st.attendedDates : []);
+          const leaveSetR = new Set(Array.isArray(st.preLeaves) ? st.preLeaves : []);
+          for (let i = 1; i <= 8; i++) {
+            const fd = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + i * 7);
+            const fdStr = formatDateStr(fd);
+            const wd = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'][fd.getDay()];
+            const isAtt = attendedSetR.has(fdStr);
+            const isLft = leaveSetR.has(fdStr);
+            const isPst = fdStr < todayRenewStr;
+            const rBg = isPst ? 'bg-[#EAE8E4]/85 opacity-85 hover:opacity-100 transition-opacity' : 'bg-[#F4F7FA]';
+            const rBd = isAtt ? 'border-[#4A6B53]/50' : (isLft ? 'border-[#C87D55]/50' : 'border-dashed border-[#ABBCD0]');
+            futureRows.push(`
+              <div class="p-2.5 rounded-2xl ${rBg} border ${rBd} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold ${isPst ? 'text-[#6B706C]' : 'text-[#3B526B]'}">下期第 ${i} 堂｜${fdStr}（${wd}）</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-[#DCE6F2] text-[#3B526B] text-[10px] font-bold">續報</span>
+                  ${isAtt ? '<span class="px-1.5 py-0.5 rounded-full bg-[#4A6B53]/15 text-[#3A5642] text-[10px] font-bold">已簽到 ✓</span>' : (isLft ? '<span class="px-1.5 py-0.5 rounded-full bg-[#C87D55]/15 text-[#C87D55] text-[10px] font-bold">已請假</span>' : (isPst ? '<span class="px-1.5 py-0.5 rounded-full bg-black/5 text-[#5A635C] text-[10px] font-semibold">已過期</span>' : ''))}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-renew-checkin="${fdStr}" class="stl-renew-checkin-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${isAtt ? 'theme-btn-primary shadow-xs' : 'bg-white border theme-border text-[#3A5642] hover:bg-[#4A6B53]/10'}">${isAtt ? '已簽到 ✓' : '簽到'}</button>
+                  <button type="button" data-renew-leave="${fdStr}" class="stl-renew-leave-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${isLft ? 'bg-[#C87D55]/15 text-[#C87D55] hover:bg-[#C87D55]/25' : 'bg-white border theme-border text-[#242B26] hover:bg-[#C87D55]/10'}">${isLft ? '取消請假' : '請假'}</button>
+                </div>
+              </div>`);
+          }
+          renewHtml = `
+            <div class="mt-4 pt-3 border-t border-dashed border-[#ABBCD0] space-y-2">
+              <div class="flex items-center justify-between gap-2 px-1">
+                <span class="text-xs font-bold text-[#3B526B]">下期續報課表（第 ${nextTermNum} 期｜預排 8 堂）</span>
+                ${payPill}
+              </div>
+              <div class="space-y-1.5">${futureRows.join('')}</div>
+            </div>`;
+        }
+        listEl.insertAdjacentHTML('beforeend', renewHtml);
+        listEl.querySelectorAll('.stl-renew-checkin-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dt = btn.getAttribute('data-renew-checkin');
+            if (!Array.isArray(st.attendedDates)) st.attendedDates = [];
+            const idx = st.attendedDates.indexOf(dt);
+            if (idx >= 0) {
+              st.attendedDates.splice(idx, 1);
+              st.completed = Math.max(0, Number(st.completed || 0) - 1);
+            } else {
+              st.attendedDates.push(dt);
+              st.completed = Number(st.completed || 0) + 1;
+            }
+            saveCloudState();
+            renderStudents();
+            renderAttendance();
+            renderStudentPortal();
+            openStudentTermLeaveModal(st.id);
+          });
+        });
+        listEl.querySelectorAll('.stl-renew-leave-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dt = btn.getAttribute('data-renew-leave');
+            if (!Array.isArray(st.preLeaves)) st.preLeaves = [];
+            const idx = st.preLeaves.indexOf(dt);
+            if (idx >= 0) {
+              st.preLeaves.splice(idx, 1);
+              st.pendingMakeup = Math.max(0, Number(st.pendingMakeup || 0) - 1);
+            } else {
+              st.preLeaves.push(dt);
+              st.pendingMakeup = Number(st.pendingMakeup || 0) + 1;
+            }
+            saveCloudState();
+            renderStudents();
+            renderAttendance();
+            renderStudentPortal();
+            openStudentTermLeaveModal(st.id);
+          });
+        });
+      }
       document.getElementById('student-term-leave-modal').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
@@ -3630,6 +4056,236 @@
       }
     }
 
+    function getRollCallSelectedDateObj() {
+      if (state.activeRollCallDate && /^\d{4}-\d{2}-\d{2}$/.test(state.activeRollCallDate)) {
+        const [y, m, d] = state.activeRollCallDate.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function renderRollCallCalendarPicker() {
+      const selEl = document.getElementById('rollcall-slot-select');
+      const pickerEl = document.getElementById('rollcall-calendar-picker');
+      if (!pickerEl) return;
+      const isBossOrAdmin = state.role && state.role !== 'teacher';
+      if (!isBossOrAdmin) {
+        pickerEl.classList.add('hidden');
+        if (selEl) selEl.classList.remove('hidden');
+        return;
+      }
+      if (selEl) selEl.classList.add('hidden');
+      pickerEl.classList.remove('hidden');
+
+      const slots = getRollCallVisibleSlots();
+      const now = new Date();
+      const todayStr = formatDateStr(now);
+      const selDateObj = getRollCallSelectedDateObj();
+      const selDateStr = formatDateStr(selDateObj);
+      state.activeRollCallDate = selDateStr;
+
+      const wdNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+      const wdShort = ['日', '一', '二', '三', '四', '五', '六'];
+      const selWd = wdNames[selDateObj.getDay()];
+      const isToday = selDateStr === todayStr;
+      const dateLabel = `${selDateObj.getMonth() + 1}月${selDateObj.getDate()}日（${selWd}）`;
+
+      const calOpen = !!state.rcCalOpen;
+      const calMode = state.rcCalMode === 'week' ? 'week' : 'month';
+      const calYear = state.rcCalYear ?? selDateObj.getFullYear();
+      const calMonth = state.rcCalMonth ?? selDateObj.getMonth();
+      const activeWeekdays = new Set(slots.map(sl => sl.day));
+
+      let calHtml = '';
+      if (calOpen) {
+        let headerTitle = '';
+        let cells = '';
+        if (calMode === 'week') {
+          const weekBase = state.rcCalWeekBase ? new Date(state.rcCalWeekBase) : new Date(selDateObj);
+          const weekStart = new Date(weekBase.getFullYear(), weekBase.getMonth(), weekBase.getDate() - weekBase.getDay());
+          const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+          headerTitle = `${weekStart.getMonth() + 1}/${weekStart.getDate()} - ${weekEnd.getMonth() + 1}/${weekEnd.getDate()}`;
+          for (let i = 0; i < 7; i++) {
+            const dt = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
+            const dStr = formatDateStr(dt);
+            const hasClass = activeWeekdays.has(wdNames[dt.getDay()]);
+            const isSel = dStr === selDateStr;
+            const isTd = dStr === todayStr;
+            const baseCls = isSel
+              ? 'theme-btn-primary font-bold shadow-xs'
+              : (isTd ? 'border border-[#C87D55] text-[#C87D55] font-bold bg-[#C87D55]/10' : 'hover:bg-black/5 text-[#242B26]');
+            cells += `<button type="button" data-rc-pick-date="${dStr}" class="rc-cal-day-btn h-11 rounded-xl text-xs flex flex-col items-center justify-center transition-colors ${baseCls}">
+              <span>${dt.getDate()}</span>
+              ${hasClass ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-[#4A6B53]'} mt-0.5"></span>` : '<span class="w-1.5 h-1.5 mt-0.5"></span>'}
+            </button>`;
+          }
+        } else {
+          headerTitle = `${calYear} 年 ${calMonth + 1} 月`;
+          const firstDay = new Date(calYear, calMonth, 1).getDay();
+          const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+          for (let i = 0; i < firstDay; i++) cells += '<div></div>';
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dt = new Date(calYear, calMonth, d);
+            const dStr = formatDateStr(dt);
+            const hasClass = activeWeekdays.has(wdNames[dt.getDay()]);
+            const isSel = dStr === selDateStr;
+            const isTd = dStr === todayStr;
+            const baseCls = isSel
+              ? 'theme-btn-primary font-bold shadow-xs'
+              : (isTd ? 'border border-[#C87D55] text-[#C87D55] font-bold bg-[#C87D55]/10' : 'hover:bg-black/5 text-[#242B26]');
+            cells += `<button type="button" data-rc-pick-date="${dStr}" class="rc-cal-day-btn h-9 rounded-xl text-xs flex flex-col items-center justify-center transition-colors ${baseCls}">
+              <span>${d}</span>
+              ${hasClass ? `<span class="w-1 h-1 rounded-full ${isSel ? 'bg-white' : 'bg-[#4A6B53]'} mt-0.5"></span>` : '<span class="w-1 h-1 mt-0.5"></span>'}
+            </button>`;
+          }
+        }
+
+        calHtml = `
+          <div class="absolute left-0 top-11 z-40 w-[300px] sm:w-[320px] p-3 rounded-2xl bg-white border theme-border shadow-xl space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" id="rc-cal-prev-step" class="w-7 h-7 rounded-lg hover:bg-black/5 text-[#5A635C] text-sm font-bold">&lt;</button>
+                <span class="text-xs font-bold text-[#242B26] min-w-[92px] text-center">${headerTitle}</span>
+                <button type="button" id="rc-cal-next-step" class="w-7 h-7 rounded-lg hover:bg-black/5 text-[#5A635C] text-sm font-bold">&gt;</button>
+              </div>
+              <div class="inline-flex rounded-lg bg-[#FAF7F2] border theme-border p-0.5 text-[11px] font-bold">
+                <button type="button" id="rc-cal-mode-week" class="px-2 py-0.5 rounded-md transition-colors ${calMode === 'week' ? 'theme-btn-primary shadow-xs' : 'text-[#5A635C] hover:text-[#242B26]'}">週</button>
+                <button type="button" id="rc-cal-mode-month" class="px-2 py-0.5 rounded-md transition-colors ${calMode === 'month' ? 'theme-btn-primary shadow-xs' : 'text-[#5A635C] hover:text-[#242B26]'}">月</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-[#5A635C]">
+              ${wdShort.map(w => `<div>${w}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-1">${cells}</div>
+          </div>`;
+      }
+
+      const daySlots = slots.filter(sl => sl.day === selWd).sort((a, b) => a.time.localeCompare(b.time));
+      const pillsHtml = daySlots.length > 0
+        ? daySlots.map(sl => {
+            const active = sl.id === state.activeSlotId;
+            return `<button type="button" data-rc-day-slot="${sl.id}" class="rc-day-slot-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${active ? 'theme-btn-primary border-transparent shadow-xs' : 'bg-[#FAF7F2] theme-border text-[#242B26] hover:bg-black/5'}">${sl.time} ${sl.name}（${sl.teacher}）</button>`;
+          }).join('')
+        : `<span class="text-xs text-[#5A635C]">當日無排課</span>`;
+
+      pickerEl.innerHTML = `
+        <div class="flex items-center gap-2 whitespace-nowrap">
+          <div class="inline-flex items-center rounded-xl border theme-border bg-[#FAF7F2] overflow-hidden">
+            <button type="button" id="rc-prev-day-btn" class="px-2.5 py-2 hover:bg-black/5 text-[#5A635C] text-xs font-bold" title="前一天">&lt;</button>
+            <span class="px-3 py-2 text-xs sm:text-sm font-bold text-[#242B26]">${isToday ? '今日・' : ''}${dateLabel}</span>
+            <button type="button" id="rc-next-day-btn" class="px-2.5 py-2 hover:bg-black/5 text-[#5A635C] text-xs font-bold" title="後一天">&gt;</button>
+          </div>
+          <button type="button" id="rc-toggle-cal-btn" class="px-3 py-2 rounded-xl border theme-border bg-white hover:bg-[#FAF7F2] text-xs font-bold text-[#242B26] transition-colors">${calOpen ? '收合月曆 ▴' : '開月曆 ▾'}</button>
+          ${!isToday ? '<button type="button" id="rc-jump-today-btn" class="px-2.5 py-2 rounded-xl bg-[#C87D55]/15 text-[#C87D55] hover:bg-[#C87D55]/25 text-xs font-bold transition-colors">回今天</button>' : ''}
+        </div>
+        ${calHtml}
+        <div class="flex items-center gap-2 flex-wrap pt-0.5">${pillsHtml}</div>
+      `;
+
+      const shiftDay = (delta) => {
+        const nd = new Date(selDateObj.getFullYear(), selDateObj.getMonth(), selDateObj.getDate() + delta);
+        state.activeRollCallDate = formatDateStr(nd);
+        state.rcCalYear = nd.getFullYear();
+        state.rcCalMonth = nd.getMonth();
+        state.rcCalWeekBase = formatDateStr(nd);
+        const nWd = wdNames[nd.getDay()];
+        const firstSlot = slots.filter(sl => sl.day === nWd).sort((a, b) => a.time.localeCompare(b.time))[0];
+        if (firstSlot) {
+          state.activeSlotId = firstSlot.id;
+          if (selEl) selEl.value = firstSlot.id;
+        }
+        renderAttendance();
+      };
+
+      const prevBtn = document.getElementById('rc-prev-day-btn');
+      const nextBtn = document.getElementById('rc-next-day-btn');
+      const toggleCalBtn = document.getElementById('rc-toggle-cal-btn');
+      const jumpTodayBtn = document.getElementById('rc-jump-today-btn');
+      if (prevBtn) prevBtn.addEventListener('click', () => shiftDay(-1));
+      if (nextBtn) nextBtn.addEventListener('click', () => shiftDay(1));
+      if (toggleCalBtn) toggleCalBtn.addEventListener('click', () => {
+        state.rcCalOpen = !state.rcCalOpen;
+        state.rcCalYear = selDateObj.getFullYear();
+        state.rcCalMonth = selDateObj.getMonth();
+        state.rcCalWeekBase = selDateStr;
+        renderRollCallCalendarPicker();
+      });
+      if (jumpTodayBtn) jumpTodayBtn.addEventListener('click', () => {
+        state.activeRollCallDate = todayStr;
+        state.rcCalYear = now.getFullYear();
+        state.rcCalMonth = now.getMonth();
+        state.rcCalWeekBase = todayStr;
+        state.rcCalOpen = false;
+        selectTodaySlot();
+        renderAttendance();
+      });
+      const modeWeekBtn = document.getElementById('rc-cal-mode-week');
+      const modeMonthBtn = document.getElementById('rc-cal-mode-month');
+      if (modeWeekBtn) modeWeekBtn.addEventListener('click', () => {
+        state.rcCalMode = 'week';
+        state.rcCalWeekBase = selDateStr;
+        renderRollCallCalendarPicker();
+      });
+      if (modeMonthBtn) modeMonthBtn.addEventListener('click', () => {
+        state.rcCalMode = 'month';
+        renderRollCallCalendarPicker();
+      });
+      const prevStepBtn = document.getElementById('rc-cal-prev-step');
+      const nextStepBtn = document.getElementById('rc-cal-next-step');
+      if (prevStepBtn) prevStepBtn.addEventListener('click', () => {
+        if (calMode === 'week') {
+          const wb = state.rcCalWeekBase ? new Date(state.rcCalWeekBase) : new Date(selDateObj);
+          const d = new Date(wb.getFullYear(), wb.getMonth(), wb.getDate() - 7);
+          state.rcCalWeekBase = formatDateStr(d);
+        } else {
+          const d = new Date(calYear, calMonth - 1, 1);
+          state.rcCalYear = d.getFullYear();
+          state.rcCalMonth = d.getMonth();
+        }
+        renderRollCallCalendarPicker();
+      });
+      if (nextStepBtn) nextStepBtn.addEventListener('click', () => {
+        if (calMode === 'week') {
+          const wb = state.rcCalWeekBase ? new Date(state.rcCalWeekBase) : new Date(selDateObj);
+          const d = new Date(wb.getFullYear(), wb.getMonth(), wb.getDate() + 7);
+          state.rcCalWeekBase = formatDateStr(d);
+        } else {
+          const d = new Date(calYear, calMonth + 1, 1);
+          state.rcCalYear = d.getFullYear();
+          state.rcCalMonth = d.getMonth();
+        }
+        renderRollCallCalendarPicker();
+      });
+      pickerEl.querySelectorAll('.rc-cal-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = btn.getAttribute('data-rc-pick-date');
+          state.activeRollCallDate = picked;
+          const [y, m, d] = picked.split('-').map(Number);
+          const pd = new Date(y, m - 1, d);
+          state.rcCalYear = y;
+          state.rcCalMonth = m - 1;
+          state.rcCalWeekBase = picked;
+          state.rcCalOpen = false;
+          const pWd = wdNames[pd.getDay()];
+          const firstSlot = slots.filter(sl => sl.day === pWd).sort((a, b) => a.time.localeCompare(b.time))[0];
+          if (firstSlot) {
+            state.activeSlotId = firstSlot.id;
+            if (selEl) selEl.value = firstSlot.id;
+          }
+          renderAttendance();
+        });
+      });
+      pickerEl.querySelectorAll('.rc-day-slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.getAttribute('data-rc-day-slot');
+          state.activeSlotId = sid;
+          if (selEl) selEl.value = sid;
+          renderAttendance();
+        });
+      });
+    }
+
     function renderAttendance() {
       const slots = getRollCallVisibleSlots();
       const slot = slots.find(s => s.id === state.activeSlotId) || slots[0];
@@ -3644,11 +4300,14 @@
         return;
       }
 
+      renderRollCallCalendarPicker();
       const nowRc = new Date();
       const todayIdxRc = WEEKDAYS.indexOf(getTodayWeekday());
       const slotDayIdx = WEEKDAYS.indexOf(slot.day);
       const forwardDaysRc = slotDayIdx >= 0 ? (slotDayIdx - todayIdxRc + 7) % 7 : 0;
-      const activeSlotDateObj = new Date(nowRc.getFullYear(), nowRc.getMonth(), nowRc.getDate() + forwardDaysRc);
+      const activeSlotDateObj = (state.role !== 'teacher' && state.activeRollCallDate)
+        ? getRollCallSelectedDateObj()
+        : new Date(nowRc.getFullYear(), nowRc.getMonth(), nowRc.getDate() + forwardDaysRc);
       const activeSlotDateStr = formatDateStr(activeSlotDateObj);
       const activeSlotMD = `${activeSlotDateObj.getMonth() + 1}/${activeSlotDateObj.getDate()}`;
 
@@ -3825,21 +4484,31 @@
             if (!st) return;
 
             const key = `${slot.id}_${sid}`;
-            const isPreLeave = Array.isArray(st.preLeaves) && st.preLeaves.includes(activeSlotDateStr);
-            const prev = state.rollCallRecords[key] || (isPreLeave ? 'leave' : 'none');
+            if (!Array.isArray(st.attendedDates)) st.attendedDates = [];
+            if (!Array.isArray(st.preLeaves)) st.preLeaves = [];
+            const isPreLeave = st.preLeaves.includes(activeSlotDateStr);
+            const isAttendedOnDate = st.attendedDates.includes(activeSlotDateStr);
+            const prev = state.rollCallRecords[key] || (isAttendedOnDate ? 'present' : (isPreLeave ? 'leave' : 'none'));
             if (prev === action) return;
-            if (prev === 'present') st.completed = Math.max(0, st.completed - 1);
+            if (prev === 'present') {
+              st.completed = Math.max(0, st.completed - 1);
+              st.attendedDates = st.attendedDates.filter(d => d !== activeSlotDateStr);
+            }
             if (prev === 'leave') {
               st.pendingMakeup = Math.max(0, st.pendingMakeup - 1);
-              if (isPreLeave) st.preLeaves = st.preLeaves.filter(d => d !== activeSlotDateStr);
+              st.preLeaves = st.preLeaves.filter(d => d !== activeSlotDateStr);
             }
 
             state.rollCallRecords[key] = action;
             if (action === 'present') {
               st.completed = Math.min(8, st.completed + 1);
+              if (!st.attendedDates.includes(activeSlotDateStr)) st.attendedDates.push(activeSlotDateStr);
+              st.preLeaves = st.preLeaves.filter(d => d !== activeSlotDateStr);
               showToast(`${st.name} 已登記出席 (${st.completed}/8 堂)`);
             } else {
               st.pendingMakeup += 1;
+              if (!st.preLeaves.includes(activeSlotDateStr)) st.preLeaves.push(activeSlotDateStr);
+              st.attendedDates = st.attendedDates.filter(d => d !== activeSlotDateStr);
               showToast(`${st.name} 已登記請假，待補課 +1`, 'warn');
             }
             if (state.role === 'teacher' && state.rpcActive) {
@@ -4455,6 +5124,45 @@
       const st = state.students.find(s => s.id === state.activeStudentId) || getBranchStudents()[0] || state.students[0];
       if (!st) return;
       state.activeStudentId = st.id;
+
+      // Multi-course A/B tab switcher when same name + phone has 2 active records
+      const normPh = (ph) => String(ph || '').replace(/\D/g, '');
+      const myPhone = normPh(st.phone);
+      const myCourses = myPhone
+        ? state.students.filter(s => s.status !== 'inactive' && String(s.name || '').trim() === String(st.name || '').trim() && normPh(s.phone) === myPhone)
+        : [st];
+      let spTabsEl = document.getElementById('sp-multi-course-tabs');
+      if (!spTabsEl) {
+        const nameEl = document.getElementById('sp-student-name');
+        const hostCard = nameEl ? nameEl.closest('.bg-white') || nameEl.parentElement : null;
+        if (hostCard && hostCard.parentElement) {
+          spTabsEl = document.createElement('div');
+          spTabsEl.id = 'sp-multi-course-tabs';
+          spTabsEl.className = 'hidden flex items-center gap-2 flex-wrap mb-3';
+          hostCard.parentElement.insertBefore(spTabsEl, hostCard);
+        }
+      }
+      if (spTabsEl) {
+        if (myCourses.length >= 2) {
+          spTabsEl.classList.remove('hidden');
+          const labels = ['A 課', 'B 課'];
+          spTabsEl.innerHTML = myCourses.slice(0, 2).map((c, idx) => {
+            const active = c.id === st.id;
+            const cLabel = isCourseCardStudent(c) ? '課程卡' : (c.courseName || '課程');
+            const brName = BRANCHES[c.branch]?.name || '';
+            return `<button type="button" data-sp-switch-sid="${c.id}" class="sp-ab-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors ${active ? 'theme-btn-primary border-transparent shadow-xs' : 'bg-white theme-border text-[#242B26] hover:bg-[#FAF7F2]'}">${labels[idx]}｜${cLabel}${brName ? `（${brName.replace('分校', '')}）` : ''}</button>`;
+          }).join('');
+          spTabsEl.querySelectorAll('.sp-ab-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.activeStudentId = btn.getAttribute('data-sp-switch-sid');
+              renderStudentPortal();
+            });
+          });
+        } else {
+          spTabsEl.classList.add('hidden');
+          spTabsEl.innerHTML = '';
+        }
+      }
 
       const branchInfo = BRANCHES[st.branch];
       const slot = state.slots.find(s => s.id === st.defaultSlotId) || getBranchSlots()[0];
@@ -6094,6 +6802,12 @@
         setCheckedDiscounts('new-student-discount-list', Array.from(cur));
       });
       document.getElementById('header-add-student-btn').addEventListener('click', () => {
+      const _asm = document.getElementById('add-student-modal');
+      if (_asm) {
+        const _t = _asm.querySelector('h3');
+        if (_t) _t.textContent = '新增在籍學員';
+        _asm.querySelectorAll('label.hidden').forEach(lbl => lbl.classList.remove('hidden'));
+      }
         newDupWarn.classList.add('hidden');
         const startInp = document.getElementById('new-student-start');
         if (startInp) startInp.value = formatDateStr(new Date());
@@ -6168,12 +6882,20 @@
         e.preventDefault();
         const name = document.getElementById('new-student-name').value.trim();
         const phone = document.getElementById('new-student-phone').value.trim();
-        const dup = findDuplicateStudent(name, phone);
-        if (dup) {
-          const msg = formatDupWarning(dup);
-          newDupWarn.textContent = msg;
+        const _normPh = String(phone || '').replace(/\D/g, '');
+        const _activeSame = state.students.filter(x => x.status !== 'inactive' && String(x.name || '').trim() === String(name || '').trim() && String(x.phone || '').replace(/\D/g, '') === _normPh);
+        if (_activeSame.length >= 2) {
+          newDupWarn.textContent = `⚠️ 「${name}」（${phone}）已有 ${_activeSame.length} 筆在籍課程，同一位學員最多可報名 2 堂在籍課程。`;
           newDupWarn.classList.remove('hidden');
-          showToast('學員資料重複，無法重複新增', 'warn');
+          showToast('同一位學員最多可報名 2 堂在籍課程', 'warn');
+          return;
+        }
+        const _selCourseName = (document.getElementById('new-student-course')?.selectedOptions?.[0]?.textContent || '').split('（')[0].split('(')[0].trim();
+        const _inactiveDup = state.students.find(x => x.status === 'inactive' && String(x.name || '').trim() === String(name || '').trim() && String(x.phone || '').replace(/\D/g, '') === _normPh && (!_selCourseName || String(x.courseName || '').trim() === _selCourseName));
+        if (_inactiveDup) {
+          newDupWarn.textContent = `⚠️ 「${name}」的「${_inactiveDup.courseName || _selCourseName}」已存在於【離籍】名單中，請至「離籍」篩選點擊「恢復在籍」，勿重複新增！`;
+          newDupWarn.classList.remove('hidden');
+          showToast('離籍名單已有此課程，請改用「恢復在籍」', 'warn');
           return;
         }
         newDupWarn.classList.add('hidden');
@@ -6977,10 +7699,13 @@
         }, 50);
       });
 
-      // Auto-jump to today's class when switching to attendance tab
+      // Keep last selected roll call slot when returning to attendance tab (only jump to today if unset)
       document.querySelectorAll('.nav-item[data-view="attendance"]').forEach(btn => {
         btn.addEventListener('click', () => {
-          selectTodaySlot();
+          const visibleRcSlots = getRollCallVisibleSlots();
+          if (!state.activeSlotId || !visibleRcSlots.some(s => s.id === state.activeSlotId)) {
+            selectTodaySlot();
+          }
           populateRollCallSelect();
           renderAttendance();
         });
